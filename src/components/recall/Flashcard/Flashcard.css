@@ -125,17 +125,22 @@
   line-height: 1.5;
 }
 
-.flashcard__roots {
-  margin: 0;
-  padding: 0;
-  font-size: 1.1rem;
-  line-height: 1.7;
-  list-style: none;
+.flashcard__prompt {
+  display: flex;
+  justify-content: center;
+  max-height: 70%;
+  overflow-y: auto;
 }
 
-.flashcard__none {
-  font-style: italic;
+.flashcard__prompt .word-chips {
+  justify-content: center;
+}
+
+.flashcard__sources {
+  margin: 0;
+  font-size: 0.85rem;
   color: var(--text-muted);
+  text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

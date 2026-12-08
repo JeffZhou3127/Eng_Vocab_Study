@@ -1,46 +1,36 @@
 import WordChips from "../../vocab/WordChips/WordChips.jsx";
 import "./Flashcard.css";
 
-const NoneListed = () => <span className="flashcard__none">None listed</span>;
+// The word or root being studied.
+const Term = ({ card, small = false }) => (
+  <span className={small ? "flashcard__back-word" : "flashcard__word"}>{card.term}</span>
+);
 
-// The answer side of the card for the field being tested.
-const Answer = ({ entry, fieldKey }) => {
-  const value = entry[fieldKey];
-
-  if (fieldKey === "synonyms" || fieldKey === "antonyms") {
-    return value.length > 0 ? (
-      <WordChips words={value} variant={fieldKey === "synonyms" ? "synonym" : "antonym"} />
-    ) : (
-      <NoneListed />
-    );
+// The answer for the field being tested: chips for synonyms/antonyms, text otherwise.
+const Answer = ({ card }) => {
+  if (Array.isArray(card.value)) {
+    return <WordChips words={card.value} variant={card.fieldKey === "antonyms" ? "antonym" : "synonym"} />;
   }
-
-  if (fieldKey === "roots") {
-    return value.length > 0 ? (
-      <ul className="flashcard__roots">
-        {value.map((root) => (
-          <li key={root}>{root}</li>
-        ))}
-      </ul>
-    ) : (
-      <NoneListed />
-    );
-  }
-
-  return value ? <p className="flashcard__text">{value}</p> : <NoneListed />;
+  return <p className="flashcard__text">{card.value}</p>;
 };
 
-// A flashcard: the word and a question on the front, the answer on the back.
-// `field` is an item of recallFields. It is a div with role="button" because
-// the answer can hold lists, which a <button> may not contain. Space is handled
-// by the Recall view for the whole page; Enter is handled here.
-const Flashcard = ({ entry, field, flipped, onFlip }) => {
+// A flashcard built by buildDeck. A normal card shows the term on the front and
+// the answer on the back; a reversed card swaps them. `field` is an item of
+// recallFields. It is a div with role="button" because the answer can hold
+// lists, which a <button> may not contain. Space is handled by the Recall view
+// for the whole page; Enter is handled here.
+const Flashcard = ({ card, field, flipped, onFlip }) => {
   const handleKeyDown = (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
       onFlip();
     }
   };
+
+  // A card can override the field's wording (e.g. "from <word>" root cards).
+  const question = card.question ?? field.question;
+  const reverseQuestion = card.reverseQuestion ?? field.reverseQuestion;
+  const revealedLabel = card.reversed ? (card.termKind === "root" ? "Root" : "Word") : (card.answerLabel ?? field.answerLabel);
 
   return (
     <div
@@ -53,17 +43,26 @@ const Flashcard = ({ entry, field, flipped, onFlip }) => {
     >
       <div className="flashcard__inner">
         <div className="flashcard__face flashcard__face--front" aria-hidden={flipped}>
-          <span className="flashcard__word">{entry.word}</span>
-          <span className="flashcard__question">{field.question}</span>
+          {card.reversed ? (
+            <div className="flashcard__prompt">
+              <Answer card={card} />
+            </div>
+          ) : (
+            <Term card={card} />
+          )}
+          <span className="flashcard__question">{card.reversed ? reverseQuestion : question}</span>
         </div>
         <div className="flashcard__face flashcard__face--back" aria-hidden={!flipped}>
           <div className="flashcard__back-header">
-            <span className="flashcard__back-word">{entry.word}</span>
-            <span className="flashcard__label">{field.label}</span>
+            {card.reversed ? <span /> : <Term card={card} small />}
+            <span className="flashcard__label">{revealedLabel}</span>
           </div>
           <div className="flashcard__answer">
-            <Answer entry={entry} fieldKey={field.key} />
+            {card.reversed ? <Term card={card} /> : <Answer card={card} />}
           </div>
+          {card.sources && (
+            <p className="flashcard__sources">Seen in: {card.sources.join(", ")}</p>
+          )}
         </div>
       </div>
     </div>
