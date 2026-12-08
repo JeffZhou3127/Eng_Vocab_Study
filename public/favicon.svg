@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back card, slightly rotated like a stack of flashcards -->
+  <rect x="8" y="8" width="42" height="46" rx="8" fill="#ffc43d" transform="rotate(-8 29 31)" />
+  <!-- Front card with the study-set top band and ruled lines -->
+  <rect x="8" y="8" width="42" height="46" rx="8" fill="#ffffff" />
+  <path d="M16 8.5h26a8 8 0 0 1 8 8v2H8v-2a8 8 0 0 1 8-8z" fill="#ef5b3f" />
+  <path d="M16 28h26M16 37h18" stroke="#6b6f7b" stroke-width="4" stroke-linecap="round" />
+  <rect x="8" y="8" width="42" height="46" rx="8" fill="none" stroke="#23262f" stroke-width="3" />
+  <!-- "Remembered" check badge -->
+  <circle cx="48" cy="48" r="13" fill="#22a06b" stroke="#ffffff" stroke-width="3" />
+  <path d="M42 48.5l4.5 4.5 8-9" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

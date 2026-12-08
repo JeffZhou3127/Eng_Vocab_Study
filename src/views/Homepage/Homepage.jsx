@@ -10,7 +10,8 @@ import "./Homepage.css";
 const Homepage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const selectedSet = getStudySetBySlug(searchParams.get("set"));
+  const requestedSet = getStudySetBySlug(searchParams.get("set"));
+  const selectedSet = requestedSet?.disabled ? undefined : requestedSet;
   const initialMethod = searchParams.get("method");
 
   const openSet = (set) => {
@@ -31,6 +32,10 @@ const Homepage = () => {
       <h1 className="homepage__title">
         <span className="homepage__highlight">Select a study set you want to study</span>
       </h1>
+      <p className="homepage__description">
+        No ads. Nothing locked behind a paywall. No login process required. Just an app designed to
+        help you study.
+      </p>
       <div className="homepage__cards">
         {studySets.map((set) => (
           <StudySetCards
@@ -39,10 +44,18 @@ const Homepage = () => {
             description={set.description}
             author={set.author}
             color={getSetColor(set.id)}
+            disabled={set.disabled}
             onClick={() => openSet(set)}
           />
         ))}
       </div>
+      <footer className="homepage__footer">
+        <p className="homepage__request">
+          Have a study set you want here? Ask Jeff for more info. Be prepared to have a Google Sheet
+          or CSV file with the study data.
+        </p>
+        <p className="homepage__note">Note: Implementation is not guaranteed</p>
+      </footer>
       {selectedSet && (
         <ReviewMethodModal
           key={selectedSet.slug}

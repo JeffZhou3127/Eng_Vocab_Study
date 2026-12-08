@@ -1,0 +1,65 @@
+# Study App
+
+A free study app for vocab lists and other study sets. No ads, nothing behind a paywall, and no login. Pick a study set, pick a way to review it, and start studying.
+
+## Review methods
+
+Each study set can be reviewed four ways:
+
+- **Learn**: browse every word in a table with its part of speech, definition, roots, synonyms and antonyms.
+- **Recall**: flashcards. Choose what to be tested on (definition, roots, synonyms and so on), flip each card, and rate yourself: Don't remember, Close or Remembered. Cards you miss come back later in the deck, and a results ring shows how you did at the end.
+- **Context**: a quiz of 5 to 25 questions mixing five types: is the word used correctly in a sentence, fill in the blank, synonyms and antonyms, roots and definitions. Some questions are multiple choice and some are typed. Typed answers that are close count as "close" rather than wrong.
+- **Exam**: a full practice test in sections: matching definitions and parts of speech, roots, synonyms and antonyms, and a fill-in-the-blank story. Submit it to get a score and a letter grade, with every wrong answer marked and corrected.
+
+## Getting started
+
+You need [Node.js](https://nodejs.org/) installed.
+
+```sh
+npm install
+npm run dev
+```
+
+Then open the address Vite prints (usually http://localhost:5173).
+
+| Command           | What it does                              |
+| ----------------- | ----------------------------------------- |
+| `npm run dev`     | Start the dev server with hot reload      |
+| `npm run build`   | Build for production into `dist/`         |
+| `npm run preview` | Serve the production build locally        |
+| `npm run lint`    | Lint the code with oxlint                 |
+
+Alternatively, you can visit the published website.
+
+## Adding a study set
+
+Study sets are CSV files in `src/assets/studySets/indVocab/`, with this header:
+
+```csv
+Word,Part of Speech,Definition,Root / Prefix / Suffix / Etymology,Synonyms,Antonyms
+Facetious,adjective,"joking or jesting, often inappropriately",,"kidding, tongue-in-cheek",serious
+```
+
+- Separate multiple synonyms or antonyms with commas, and wrap the cell in quotes.
+- Separate multiple roots with semicolons, for example `gyne- = woman; -cracy = rule`.
+- The file name (without `.csv`) is the set's slug.
+
+Note that this is an example format, and may or may not be applicable to other formats.
+
+To show the set on the homepage, add an entry for it in `src/data/studySets.js` with that slug, a title, a description and an author. Set `disabled: true` to show it grayed out as "coming soon".
+
+Some features need extra content written for each set:
+
+- **Context** sentence questions use example sentences from `src/data/contextSentences.js`. Words without sentences still get the other question types.
+- **Exam** fill-in-the-blank stories come from `src/data/examStories.js`. Without stories, that section is left out.
+
+Want a study set added but don't want to do it yourself? Ask Jeff, and have a Google Sheet or CSV file with the study data ready. Implementation is not guaranteed.
+
+## Built with
+
+- [React 19](https://react.dev/) and [Vite](https://vite.dev/)
+- [React Router](https://reactrouter.com/) for pages
+- [Redux Toolkit](https://redux-toolkit.js.org/) for the study set data
+- [oxlint](https://oxc.rs/docs/guide/usage/linter) for linting
+
+The app follows your device's light or dark mode setting.

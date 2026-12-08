@@ -1,6 +1,6 @@
 import "./StudySetCards.css";
 
-const StudySetCards = ({ title, description, author, color, onClick }) => {
+const StudySetCards = ({ title, description, author, color, disabled = false, onClick }) => {
   const handleKeyDown = (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -10,12 +10,13 @@ const StudySetCards = ({ title, description, author, color, onClick }) => {
 
   return (
     <div
-      className="study-set-card"
+      className={`study-set-card${disabled ? " study-set-card--disabled" : ""}`}
       role="button"
-      tabIndex={0}
+      tabIndex={disabled ? -1 : 0}
+      aria-disabled={disabled || undefined}
       style={{ "--set-color": color }}
-      onClick={onClick}
-      onKeyDown={handleKeyDown}
+      onClick={disabled ? undefined : onClick}
+      onKeyDown={disabled ? undefined : handleKeyDown}
     >
       <h3 className="study-set-card__title">{title}</h3>
       <p className="study-set-card__description">{description}</p>

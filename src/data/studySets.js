@@ -11,9 +11,11 @@ export const studySets = [
   {
     id: 2,
     slug: "Vocab_List_6",
-    title: "Vocab List 6",
-    description: "Words starting from H-I, includes definitions, roots, and synonyms/antonyms.",
-    author: "Jeff Zhou",
+    title: "Vocab Lists 1-6",
+    description: "Coming soon",
+    author: "Coming soon",
+    // Shown grayed out on the homepage and can't be opened yet.
+    disabled: true,
   },
 ];
 
