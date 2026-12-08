@@ -1,8 +1,8 @@
 import { useNavigate, useSearchParams } from "react-router";
-import StudySetCards from "../components/studySets/StudySetCards/StudySetCards.jsx";
-import ReviewMethodModal from "../components/reviewMethods/ReviewMethodModal/ReviewMethodModal.jsx";
-import { studySets, getStudySetBySlug } from "../data/studySets.js";
-import { getSetColor } from "../utils/setColor.js";
+import StudySetCards from "../../components/studySets/StudySetCards/StudySetCards.jsx";
+import ReviewMethodModal from "../../components/reviewMethods/ReviewMethodModal/ReviewMethodModal.jsx";
+import { studySets, getStudySetBySlug } from "../../data/studySets.js";
+import { getSetColor } from "../../utils/setColor.js";
 import "./Homepage.css";
 
 // The popup is driven by query params: /?set=<slug>&method=<method> opens it
@@ -22,8 +22,8 @@ const Homepage = () => {
   };
 
   const handleStudy = (method) => {
-    if (method === "learn") {
-      navigate(`/learn?set=${encodeURIComponent(selectedSet.slug)}`);
+    if (method === "learn" || method === "recall") {
+      navigate(`/${method}?set=${encodeURIComponent(selectedSet.slug)}`);
       return;
     }
     // Placeholder until the other study routes exist.

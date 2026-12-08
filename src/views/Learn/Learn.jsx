@@ -1,10 +1,10 @@
 import { useSearchParams } from "react-router";
 import { useSelector } from "react-redux";
-import BackButton from "../components/common/BackButton/BackButton.jsx";
-import VocabTable from "../components/vocab/VocabTable/VocabTable.jsx";
-import { getStudySetBySlug } from "../data/studySets.js";
-import { selectVocabSet } from "../store/vocabSlice.js";
-import { getSetColor } from "../utils/setColor.js";
+import BackButton from "../../components/common/BackButton/BackButton.jsx";
+import VocabTable from "../../components/vocab/VocabTable/VocabTable.jsx";
+import { getStudySetBySlug } from "../../data/studySets.js";
+import { selectVocabSet } from "../../store/vocabSlice.js";
+import { getSetColor } from "../../utils/setColor.js";
 import "./Learn.css";
 
 // Shows every word of a study set in a table. The set comes from ?set=<slug>.

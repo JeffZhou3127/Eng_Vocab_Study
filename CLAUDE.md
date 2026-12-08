@@ -4,11 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-`eng-vocab-study` is a freshly scaffolded React 19 + Vite 8 app (from the `create-vite` React JS template). [src/App.jsx](src/App.jsx) sets up React Router with `Homepage` at `/` and `Learn` at `/learn`. `Homepage` renders a `StudySetCards` card for each entry in `studySets` from [src/data/studySets.js](src/data/studySets.js) (`id`, `slug`, `title`, `description`, `author`; hardcoded for now). `slug` is the CSV file name and the key of the set's words in Redux.
+`eng-vocab-study` is a freshly scaffolded React 19 + Vite 8 app (from the `create-vite` React JS template). [src/App.jsx](src/App.jsx) sets up React Router with `Homepage` at `/`, `Learn` at `/learn` and `Recall` at `/recall`. `Homepage` renders a `StudySetCards` card for each entry in `studySets` from [src/data/studySets.js](src/data/studySets.js) (`id`, `slug`, `title`, `description`, `author`; hardcoded for now). `slug` is the CSV file name and the key of the set's words in Redux.
 
 Routes use query params rather than path params:
 - `/?set=<slug>&method=<method>` opens the review-method popup for that set, with `method` (optional) preselected. Opening a card sets `?set=`; closing the popup clears the query.
-- `/learn?set=<slug>` shows the set's words in a `VocabTable`. Its back button links to `/?set=<slug>&method=learn`, so the popup reopens. The popup's Study button navigates here when Learn is picked; the other methods have no page yet. The template's images have been removed, but its stylesheets ([src/App.css](src/App.css), [src/index.css](src/index.css)) remain; treat them as disposable when building features.
+- `/learn?set=<slug>` shows the set's words in a `VocabTable`. Its back button links to `/?set=<slug>&method=learn`, so the popup reopens. The popup's Study button navigates here when Learn is picked.
+- `/recall?set=<slug>` is the flashcard review page (header only for now; flashcards not built yet). Its back button links to `/?set=<slug>&method=recall`. The popup's Study button navigates here when Recall is picked; Context and Exam have no page yet.
+
+The template's images have been removed, but its stylesheets ([src/App.css](src/App.css), [src/index.css](src/index.css)) remain; treat them as disposable when building features.
 
 ## Commands
 
@@ -21,7 +24,7 @@ No test runner is configured. If tests are needed, Vitest is the natural fit wit
 
 ## Project structure
 
-- `src/views/`: page-level components, one per route. Routes are defined in [src/App.jsx](src/App.jsx) with React Router (the `react-router` package).
+- `src/views/`: page-level components, one per route. Like components, each view lives in its own PascalCase folder holding `ViewName.jsx` and `ViewName.css` (e.g. [src/views/Learn/Learn.jsx](src/views/Learn/Learn.jsx)). Routes are defined in [src/App.jsx](src/App.jsx) with React Router (the `react-router` package).
 - `src/components/`: reusable components, grouped into camelCase feature folders: `common/` (shared UI such as `BackButton`), `studySets/`, `reviewMethods/` and `vocab/` (`VocabTable`, `WordChips`). Inside a feature folder, each component lives in its own PascalCase folder named after it, holding `ComponentName.jsx` and `ComponentName.css`; the `.jsx` imports its own `.css`. Example: [src/components/studySets/StudySetCards/StudySetCards.jsx](src/components/studySets/StudySetCards/StudySetCards.jsx).
 - `src/data/`: static app data as plain modules (e.g. study set metadata).
 - `src/store/`: Redux Toolkit store ([store.js](src/store/store.js), provided in [src/index.jsx](src/index.jsx)) and slices. `vocabSlice` holds the vocab study sets as `state.vocab.sets`, keyed by CSV file name; read them with `selectVocabSets` / `selectVocabSet(name)`.
