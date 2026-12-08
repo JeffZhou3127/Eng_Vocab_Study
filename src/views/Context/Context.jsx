@@ -1,21 +1,67 @@
+import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useSelector } from "react-redux";
 import BackButton from "../../components/common/BackButton/BackButton.jsx";
+import ContextQuestion from "../../components/context/ContextQuestion/ContextQuestion.jsx";
+import ContextResults from "../../components/context/ContextResults/ContextResults.jsx";
 import { getStudySetBySlug } from "../../data/studySets.js";
+import { questionCounts, DEFAULT_QUESTION_COUNT } from "../../data/contextQuiz.js";
 import { selectVocabSet } from "../../store/vocabSlice.js";
+import { buildQuestionPools, buildQuiz, countQuestions } from "../../utils/contextQuiz.js";
 import { getSetColor } from "../../utils/setColor.js";
 import "./Context.css";
 
-// Contextual practice for a study set. The set comes from ?set=<slug>.
+// A count can be picked if the set has enough questions for it. The smallest
+// count is always allowed; with too few questions the quiz uses them all.
+const isCountAvailable = (count, available) => count <= available || count === questionCounts[0];
+
+// Contextual practice quiz for a study set. The set comes from ?set=<slug>.
+// The user picks how many questions to answer, takes the quiz, then sees results.
 const Context = () => {
   const [searchParams] = useSearchParams();
   const slug = searchParams.get("set");
   const studySet = getStudySetBySlug(slug);
   const vocabSet = useSelector(selectVocabSet(slug));
-  const words = vocabSet?.words ?? [];
+  const words = useMemo(() => vocabSet?.words ?? [], [vocabSet]);
   const title = studySet?.title ?? vocabSet?.title ?? "Study set";
   const color = studySet ? getSetColor(studySet.id) : undefined;
   const backTo = studySet ? `/?set=${encodeURIComponent(studySet.slug)}&method=context` : "/";
+
+  const available = useMemo(() => countQuestions(buildQuestionPools(words, slug)), [words, slug]);
+  const [count, setCount] = useState(DEFAULT_QUESTION_COUNT);
+  const pickedCount = isCountAvailable(count, available)
+    ? count
+    : [...questionCounts].reverse().find((option) => isCountAvailable(option, available));
+
+  // "setup" (pick a length), "quiz" or "results".
+  const [phase, setPhase] = useState("setup");
+  const [questions, setQuestions] = useState([]);
+  const [position, setPosition] = useState(0);
+  const [results, setResults] = useState([]);
+
+  const start = () => {
+    setQuestions(buildQuiz(buildQuestionPools(words, slug), pickedCount));
+    setPosition(0);
+    setResults([]);
+    setPhase("quiz");
+  };
+
+  const recordAnswer = (result) => {
+    setResults((current) => {
+      const next = [...current];
+      next[position] = result;
+      return next;
+    });
+  };
+
+  const next = () => {
+    if (position + 1 >= questions.length) setPhase("results");
+    else setPosition(position + 1);
+  };
+
+  const correctCount = results.filter((result) => result?.status === "correct").length;
+  const closeCount = results.filter((result) => result?.status === "close").length;
+  const question = questions[position];
 
   return (
     <main className="context" style={{ "--set-color": color, "--method-color": "var(--method-context)" }}>
@@ -29,9 +75,82 @@ const Context = () => {
           {words.length} {words.length === 1 ? "word" : "words"}
         </p>
       </header>
-      <p className="context__placeholder">
-        {words.length > 0 ? "Context practice is coming soon." : "This study set has no words yet."}
-      </p>
+
+      {available === 0 ? (
+        <p className="context__empty">
+          {words.length > 0 ? "This study set has nothing to quiz on yet." : "This study set has no words yet."}
+        </p>
+      ) : phase === "setup" ? (
+        <section className="context__setup" aria-labelledby="context-setup-title">
+          <h2 id="context-setup-title" className="context__setup-title">
+            How many questions?
+          </h2>
+          <div className="context__counts" role="radiogroup" aria-label="Number of questions">
+            {questionCounts.map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={option === pickedCount}
+                className={`context__count${option === pickedCount ? " context__count--active" : ""}`}
+                disabled={!isCountAvailable(option, available)}
+                onClick={() => setCount(option)}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+          <p className="context__setup-note">
+            Questions mix word usage, fill in the blank, synonyms and antonyms, roots and definitions.
+            {available < questionCounts[questionCounts.length - 1] &&
+              ` This set has ${available} ${available === 1 ? "question" : "questions"}.`}
+          </p>
+          <button type="button" className="context__start" onClick={start}>
+            Start quiz
+          </button>
+        </section>
+      ) : phase === "results" ? (
+        <ContextResults
+          questions={questions}
+          results={results}
+          onRetry={start}
+          onChangeLength={() => setPhase("setup")}
+        />
+      ) : (
+        question && (
+          <>
+            <div className="context__progress">
+              <span>
+                Question {position + 1} / {questions.length}
+              </span>
+              <span className="context__score">
+                {correctCount} correct
+                {closeCount > 0 && <span className="context__score-close"> · {closeCount} close</span>}
+              </span>
+            </div>
+            <div
+              className="context__progress-bar"
+              role="progressbar"
+              aria-label="Quiz progress"
+              aria-valuemin={0}
+              aria-valuemax={questions.length}
+              aria-valuenow={results.filter(Boolean).length}
+            >
+              <span
+                className="context__progress-fill"
+                style={{ width: `${(results.filter(Boolean).length / questions.length) * 100}%` }}
+              />
+            </div>
+            <ContextQuestion
+              key={`${question.id}:${position}`}
+              question={question}
+              isLast={position + 1 >= questions.length}
+              onAnswer={recordAnswer}
+              onNext={next}
+            />
+          </>
+        )
+      )}
     </main>
   );
 };
