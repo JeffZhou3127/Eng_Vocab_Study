@@ -24,7 +24,7 @@ const reviewMethods = [
   {
     id: "context",
     title: "Context",
-    description: "Practice concepts in a more contextual form",
+    description: "Practice concepts in a contextual quiz",
     icon: contextIcon,
     color: "var(--method-context)",
   },
