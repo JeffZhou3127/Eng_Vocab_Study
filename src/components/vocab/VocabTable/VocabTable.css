@@ -1,0 +1,108 @@
+.vocab-table {
+  --table-color: var(--set-color, var(--accent));
+  overflow-x: auto;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-top: 10px solid var(--table-color);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.vocab-table__table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.vocab-table__table thead th {
+  padding: 14px 16px;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: color-mix(in srgb, var(--table-color) 14%, var(--card-bg));
+  border-bottom: 2px solid color-mix(in srgb, var(--table-color) 45%, transparent);
+  white-space: nowrap;
+}
+
+.vocab-table__table td,
+.vocab-table__table tbody th {
+  padding: 14px 16px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--card-rule);
+}
+
+.vocab-table__row:last-child td,
+.vocab-table__row:last-child th {
+  border-bottom: none;
+}
+
+.vocab-table__row:nth-child(even) {
+  background: color-mix(in srgb, var(--table-color) 4%, transparent);
+}
+
+.vocab-table__row:hover {
+  background: color-mix(in srgb, var(--table-color) 10%, transparent);
+}
+
+.vocab-table__number {
+  width: 1%;
+  text-align: right;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.vocab-table__word-cell {
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+.vocab-table__word {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.vocab-table__pos {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 0 8px;
+  font-size: 0.75rem;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--text-muted);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+}
+
+.vocab-table__definition {
+  min-width: 260px;
+}
+
+.vocab-table__roots-cell {
+  min-width: 140px;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.vocab-table__roots {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vocab-table__roots li + li {
+  margin-top: 4px;
+}
+
+.vocab-table__empty {
+  color: var(--text-muted);
+  opacity: 0.6;
+}

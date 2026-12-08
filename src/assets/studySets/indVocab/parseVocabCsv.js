@@ -1,5 +1,7 @@
 // Parses the vocab CSVs in this folder into study sets.
 // Expected header: Word,Part of Speech,Definition,Root / Prefix / Suffix / Etymology,Synonyms,Antonyms
+// Multiple values in one cell: synonyms and antonyms are separated by commas,
+// roots by semicolons (e.g. "gyne- = woman; -cracy = rule").
 
 // Splits CSV text into rows of fields. Handles quoted fields, "" escapes,
 // commas and newlines inside quotes, and \r\n line endings.
@@ -55,9 +57,9 @@ export const parseCsv = (text) => {
   return rows;
 };
 
-const splitList = (value) =>
+const splitList = (value, separator) =>
   value
-    .split(",")
+    .split(separator)
     .map((item) => item.trim())
     .filter((item) => item !== "");
 
@@ -69,9 +71,9 @@ export const parseVocabCsv = (text) => {
     word: word.trim(),
     partOfSpeech: partOfSpeech.trim(),
     definition: definition.trim(),
-    etymology: etymology.trim(),
-    synonyms: splitList(synonyms),
-    antonyms: splitList(antonyms),
+    roots: splitList(etymology, ";"),
+    synonyms: splitList(synonyms, ","),
+    antonyms: splitList(antonyms, ","),
   }));
 };
 

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import ReviewMethodCard from "../ReviewMethodCard/ReviewMethodCard.jsx";
-import learnIcon from "../../assets/icons/learn.svg";
-import recallIcon from "../../assets/icons/recall.svg";
-import contextIcon from "../../assets/icons/context.svg";
-import examIcon from "../../assets/icons/exam.svg";
+import learnIcon from "../../../assets/icons/learn.svg";
+import recallIcon from "../../../assets/icons/recall.svg";
+import contextIcon from "../../../assets/icons/context.svg";
+import examIcon from "../../../assets/icons/exam.svg";
 import "./ReviewMethodModal.css";
 
 const reviewMethods = [
@@ -37,9 +37,11 @@ const reviewMethods = [
   },
 ];
 
-const ReviewMethodModal = ({ studySet, color, onClose, onStudy }) => {
+const ReviewMethodModal = ({ studySet, color, initialMethod, onClose, onStudy }) => {
   const dialogRef = useRef(null);
-  const [selectedMethod, setSelectedMethod] = useState(null);
+  const [selectedMethod, setSelectedMethod] = useState(
+    reviewMethods.some((method) => method.id === initialMethod) ? initialMethod : null,
+  );
   const selectedMethodColor = reviewMethods.find((method) => method.id === selectedMethod)?.color;
 
   useEffect(() => {

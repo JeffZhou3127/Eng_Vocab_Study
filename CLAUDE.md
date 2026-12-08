@@ -4,7 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-`eng-vocab-study` is a freshly scaffolded React 19 + Vite 8 app (from the `create-vite` React JS template). [src/App.jsx](src/App.jsx) sets up React Router with `Homepage` at `/`. `Homepage` renders a `StudySetCards` card for each entry in its `studySets` array (`id`, `title`, `description`, `author`); the data is hardcoded there for now. The template's images have been removed, but its stylesheets ([src/App.css](src/App.css), [src/index.css](src/index.css)) remain; treat them as disposable when building features.
+`eng-vocab-study` is a freshly scaffolded React 19 + Vite 8 app (from the `create-vite` React JS template). [src/App.jsx](src/App.jsx) sets up React Router with `Homepage` at `/` and `Learn` at `/learn`. `Homepage` renders a `StudySetCards` card for each entry in `studySets` from [src/data/studySets.js](src/data/studySets.js) (`id`, `slug`, `title`, `description`, `author`; hardcoded for now). `slug` is the CSV file name and the key of the set's words in Redux.
+
+Routes use query params rather than path params:
+- `/?set=<slug>&method=<method>` opens the review-method popup for that set, with `method` (optional) preselected. Opening a card sets `?set=`; closing the popup clears the query.
+- `/learn?set=<slug>` shows the set's words in a `VocabTable`. Its back button links to `/?set=<slug>&method=learn`, so the popup reopens. The popup's Study button navigates here when Learn is picked; the other methods have no page yet. The template's images have been removed, but its stylesheets ([src/App.css](src/App.css), [src/index.css](src/index.css)) remain; treat them as disposable when building features.
 
 ## Commands
 
@@ -18,9 +22,10 @@ No test runner is configured. If tests are needed, Vitest is the natural fit wit
 ## Project structure
 
 - `src/views/`: page-level components, one per route. Routes are defined in [src/App.jsx](src/App.jsx) with React Router (the `react-router` package).
-- `src/components/`: reusable components. Each lives in its own PascalCase folder named after the component, holding `ComponentName.jsx` and `ComponentName.css`; the `.jsx` imports its own `.css`. Example: [src/components/StudySetCards/StudySetCards.jsx](src/components/StudySetCards/StudySetCards.jsx).
+- `src/components/`: reusable components, grouped into camelCase feature folders: `common/` (shared UI such as `BackButton`), `studySets/`, `reviewMethods/` and `vocab/` (`VocabTable`, `WordChips`). Inside a feature folder, each component lives in its own PascalCase folder named after it, holding `ComponentName.jsx` and `ComponentName.css`; the `.jsx` imports its own `.css`. Example: [src/components/studySets/StudySetCards/StudySetCards.jsx](src/components/studySets/StudySetCards/StudySetCards.jsx).
+- `src/data/`: static app data as plain modules (e.g. study set metadata).
 - `src/store/`: Redux Toolkit store ([store.js](src/store/store.js), provided in [src/index.jsx](src/index.jsx)) and slices. `vocabSlice` holds the vocab study sets as `state.vocab.sets`, keyed by CSV file name; read them with `selectVocabSets` / `selectVocabSet(name)`.
-- `src/assets/studySets/indVocab/`: vocab study sets as UTF-8 CSVs (header `Word,Part of Speech,Definition,Root / Prefix / Suffix / Etymology,Synonyms,Antonyms`). [parseVocabCsv.js](src/assets/studySets/indVocab/parseVocabCsv.js) loads every `.csv` in the folder via `import.meta.glob` and parses each row into `{ word, partOfSpeech, definition, etymology, synonyms[], antonyms[] }`. Dropping in a new CSV adds a set automatically.
+- `src/assets/studySets/indVocab/`: vocab study sets as UTF-8 CSVs (header `Word,Part of Speech,Definition,Root / Prefix / Suffix / Etymology,Synonyms,Antonyms`). [parseVocabCsv.js](src/assets/studySets/indVocab/parseVocabCsv.js) loads every `.csv` in the folder via `import.meta.glob` and parses each row into `{ word, partOfSpeech, definition, roots[], synonyms[], antonyms[] }`. In the CSV, synonyms and antonyms are comma-separated and multiple roots are semicolon-separated (`gyne- = woman; -cracy = rule`); other columns are never split. Dropping in a new CSV adds a set automatically.
 
 ## Styling
 

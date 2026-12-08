@@ -1,31 +1,33 @@
-import { useState } from "react";
-import StudySetCards from "../components/StudySetCards/StudySetCards.jsx";
-import ReviewMethodModal from "../components/ReviewMethodModal/ReviewMethodModal.jsx";
+import { useNavigate, useSearchParams } from "react-router";
+import StudySetCards from "../components/studySets/StudySetCards/StudySetCards.jsx";
+import ReviewMethodModal from "../components/reviewMethods/ReviewMethodModal/ReviewMethodModal.jsx";
+import { studySets, getStudySetBySlug } from "../data/studySets.js";
 import { getSetColor } from "../utils/setColor.js";
 import "./Homepage.css";
 
-const studySets = [
-  {
-    id: 1,
-    title: "Vocab List 5",
-    description: "Words starting from F-G, includes definitions, roots, and synonyms/antonyms.",
-    author: "Jeff Zhou",
-  },
-  {
-    id: 2,
-    title: "Vocab List 6",
-    description: "Words starting from H-I, includes definitions, roots, and synonyms/antonyms.",
-    author: "Jeff Zhou",
-  },
-];
-
+// The popup is driven by query params: /?set=<slug>&method=<method> opens it
+// for that set, with the method preselected.
 const Homepage = () => {
-  const [selectedSet, setSelectedSet] = useState(null);
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedSet = getStudySetBySlug(searchParams.get("set"));
+  const initialMethod = searchParams.get("method");
+
+  const openSet = (set) => {
+    setSearchParams({ set: set.slug });
+  };
+
+  const closeModal = () => {
+    setSearchParams({}, { replace: true });
+  };
 
   const handleStudy = (method) => {
-    // Placeholder until study routes exist.
+    if (method === "learn") {
+      navigate(`/learn?set=${encodeURIComponent(selectedSet.slug)}`);
+      return;
+    }
+    // Placeholder until the other study routes exist.
     console.log("Study", selectedSet, method);
-    setSelectedSet(null);
   };
 
   return (
@@ -41,15 +43,17 @@ const Homepage = () => {
             description={set.description}
             author={set.author}
             color={getSetColor(set.id)}
-            onClick={() => setSelectedSet(set)}
+            onClick={() => openSet(set)}
           />
         ))}
       </div>
       {selectedSet && (
         <ReviewMethodModal
+          key={selectedSet.slug}
           studySet={selectedSet}
           color={getSetColor(selectedSet.id)}
-          onClose={() => setSelectedSet(null)}
+          initialMethod={initialMethod}
+          onClose={closeModal}
           onStudy={handleStudy}
         />
       )}
