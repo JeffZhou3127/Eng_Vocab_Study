@@ -1,0 +1,124 @@
+.exam-roots {
+  --table-color: var(--set-color, var(--accent));
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-top: 10px solid var(--table-color);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.exam-roots__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.exam-roots__table thead th {
+  padding: 14px 16px;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: color-mix(in srgb, var(--table-color) 14%, var(--card-bg));
+  border-bottom: 2px solid color-mix(in srgb, var(--table-color) 45%, transparent);
+  white-space: nowrap;
+}
+
+.exam-roots__answer-col {
+  width: 50%;
+}
+
+.exam-roots__table td {
+  padding: 12px 16px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--card-rule);
+}
+
+.exam-roots__row:last-child td {
+  border-bottom: none;
+}
+
+.exam-roots__row:nth-child(even) {
+  background: color-mix(in srgb, var(--table-color) 4%, transparent);
+}
+
+.exam-roots__number {
+  margin-right: 8px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.exam-roots__label {
+  display: inline-block;
+  margin-right: 10px;
+  padding: 0 8px;
+  font-size: 0.75rem;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--text-muted);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+}
+
+.exam-roots__text {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.exam-roots__input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 12px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  border-radius: 10px;
+  transition: border-color 0.15s ease;
+}
+
+.exam-roots__input::placeholder {
+  font-weight: normal;
+  color: var(--text-muted);
+}
+
+.exam-roots__input:hover {
+  border-color: color-mix(in srgb, var(--method-color, var(--accent)) 50%, var(--card-border));
+}
+
+.exam-roots__input:focus {
+  outline: none;
+  border-color: var(--method-color, var(--accent));
+}
+
+/* On narrow screens the prompt sits above its answer field. */
+@media (max-width: 720px) {
+  .exam-roots__table thead {
+    display: none;
+  }
+
+  .exam-roots__table td {
+    display: block;
+    border: none;
+  }
+
+  .exam-roots__prompt {
+    padding-bottom: 6px;
+  }
+
+  .exam-roots__answer-cell {
+    padding-top: 0;
+  }
+
+  .exam-roots__row:not(:last-child) {
+    border-bottom: 1px solid var(--card-rule);
+  }
+}

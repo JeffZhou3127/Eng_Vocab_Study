@@ -3,9 +3,12 @@ import { useSearchParams } from "react-router";
 import { useSelector } from "react-redux";
 import BackButton from "../../components/common/BackButton/BackButton.jsx";
 import ExamMatching from "../../components/exam/ExamMatching/ExamMatching.jsx";
+import ExamRoots from "../../components/exam/ExamRoots/ExamRoots.jsx";
+import ExamSection from "../../components/exam/ExamSection/ExamSection.jsx";
 import { getStudySetBySlug } from "../../data/studySets.js";
 import { selectVocabSet } from "../../store/vocabSlice.js";
 import { buildMatchingRows, getPartOfSpeechOptions, getWordOptions } from "../../utils/examMatching.js";
+import { buildRootQuestions } from "../../utils/examRoots.js";
 import { getSetColor } from "../../utils/setColor.js";
 import "./Exam.css";
 
@@ -21,11 +24,10 @@ const Exam = () => {
   const color = studySet ? getSetColor(studySet.id) : undefined;
   const backTo = studySet ? `/?set=${encodeURIComponent(studySet.slug)}&method=exam` : "/";
 
+  // Section 1: matching definitions. Answers by row id: { word, partOfSpeech }.
   const matchingRows = useMemo(() => buildMatchingRows(words), [words]);
   const wordOptions = useMemo(() => getWordOptions(words), [words]);
   const partOfSpeechOptions = useMemo(() => getPartOfSpeechOptions(words), [words]);
-
-  // Matching answers by row id: { word, partOfSpeech }.
   const [matchingAnswers, setMatchingAnswers] = useState({});
   const answerMatching = (rowId, field, value) => {
     setMatchingAnswers((current) => ({
@@ -33,9 +35,17 @@ const Exam = () => {
       [rowId]: { ...current[rowId], [field]: value },
     }));
   };
-  const matchingDone = matchingRows.filter(
+  const matchingAnswered = matchingRows.filter(
     (row) => matchingAnswers[row.id]?.word && matchingAnswers[row.id]?.partOfSpeech,
   ).length;
+
+  // Section 2: roots. Answers by question id: the typed text.
+  const rootQuestions = useMemo(() => buildRootQuestions(words), [words]);
+  const [rootAnswers, setRootAnswers] = useState({});
+  const answerRoot = (questionId, text) => {
+    setRootAnswers((current) => ({ ...current, [questionId]: text }));
+  };
+  const rootsAnswered = rootQuestions.filter((question) => rootAnswers[question.id]?.trim()).length;
 
   return (
     <main className="exam" style={{ "--set-color": color, "--method-color": "var(--method-exam)" }}>
@@ -54,19 +64,13 @@ const Exam = () => {
         <p className="exam__empty">This study set has no words yet.</p>
       ) : (
         <form className="exam__form" onSubmit={(event) => event.preventDefault()}>
-          <section className="exam__section" aria-labelledby="exam-matching-title">
-            <div className="exam__section-header">
-              <h2 id="exam-matching-title" className="exam__section-title">
-                <span className="exam__section-number">Section 1</span>
-                Matching definitions
-              </h2>
-              <p className="exam__progress">
-                {matchingDone} / {matchingRows.length} answered
-              </p>
-            </div>
-            <p className="exam__instructions">
-              For each definition, choose the word it describes and that word&apos;s part of speech.
-            </p>
+          <ExamSection
+            number={1}
+            title="Matching definitions"
+            instructions="For each definition, choose the word it describes and that word's part of speech."
+            answered={matchingAnswered}
+            total={matchingRows.length}
+          >
             <ExamMatching
               rows={matchingRows}
               wordOptions={wordOptions}
@@ -74,7 +78,18 @@ const Exam = () => {
               answers={matchingAnswers}
               onAnswer={answerMatching}
             />
-          </section>
+          </ExamSection>
+          {rootQuestions.length > 0 && (
+            <ExamSection
+              number={2}
+              title="Roots"
+              instructions="Type the meaning of each root, or the root that has each meaning."
+              answered={rootsAnswered}
+              total={rootQuestions.length}
+            >
+              <ExamRoots questions={rootQuestions} answers={rootAnswers} onAnswer={answerRoot} />
+            </ExamSection>
+          )}
         </form>
       )}
     </main>
