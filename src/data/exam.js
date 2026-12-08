@@ -8,3 +8,24 @@ export const ROOTS_QUESTION_COUNT = 10;
 // How many questions the synonyms and antonyms section asks, at most (one per
 // word, about half of each kind).
 export const RELATED_QUESTION_COUNT = 6;
+
+// Points per question. Each matching row is worth a word point plus a
+// part-of-speech point; every other question is worth one point.
+export const POINTS = { word: 1, partOfSpeech: 0.5, question: 1 };
+
+// Letter grades by lowest percentage, highest first (F below 60%).
+export const gradeScale = [
+  { min: 97, grade: "A+" },
+  { min: 93, grade: "A" },
+  { min: 90, grade: "A-" },
+  { min: 87, grade: "B+" },
+  { min: 83, grade: "B" },
+  { min: 80, grade: "B-" },
+  { min: 77, grade: "C+" },
+  { min: 73, grade: "C" },
+  { min: 70, grade: "C-" },
+  { min: 67, grade: "D+" },
+  { min: 63, grade: "D" },
+  { min: 60, grade: "D-" },
+  { min: 0, grade: "F" },
+];

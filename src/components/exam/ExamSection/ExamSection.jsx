@@ -1,9 +1,11 @@
 import { useId } from "react";
+import { formatPoints } from "../../../utils/examGrade.js";
 import "./ExamSection.css";
 
 // One section of the exam form: numbered title, answered count, instructions,
-// then the section's questions as children.
-const ExamSection = ({ number, title, instructions, answered, total, children }) => {
+// then the section's questions as children. After grading, `score`
+// ({ earned, possible } points) replaces the answered count.
+const ExamSection = ({ number, title, instructions, answered, total, score, children }) => {
   const titleId = useId();
 
   return (
@@ -13,9 +15,15 @@ const ExamSection = ({ number, title, instructions, answered, total, children })
           <span className="exam-section__number">Section {number}</span>
           {title}
         </h2>
-        <p className="exam-section__progress">
-          {answered} / {total} answered
-        </p>
+        {score ? (
+          <p className="exam-section__progress exam-section__progress--score">
+            {formatPoints(score.earned)} / {formatPoints(score.possible)} points
+          </p>
+        ) : (
+          <p className="exam-section__progress">
+            {answered} / {total} answered
+          </p>
+        )}
       </div>
       <p className="exam-section__instructions">{instructions}</p>
       {children}

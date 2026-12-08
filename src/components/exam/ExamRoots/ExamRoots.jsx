@@ -1,4 +1,6 @@
 import { useId } from "react";
+import { markClass } from "../../../utils/examGrade.js";
+import ExamMark from "../ExamMark/ExamMark.jsx";
 import "./ExamRoots.css";
 
 const givenLabels = { root: "Root", meaning: "Meaning" };
@@ -6,8 +8,8 @@ const askedLabels = { root: "Meaning", meaning: "Root" };
 
 // Exam section: each row gives a root or a meaning, and the user types the
 // other. `answers` maps a question id to the typed text; `onAnswer(id, text)`
-// updates one.
-const ExamRoots = ({ questions, answers, onAnswer }) => {
+// updates one. After grading, `marks` maps a question id to true when correct.
+const ExamRoots = ({ questions, answers, onAnswer, marks }) => {
   const id = useId();
 
   return (
@@ -30,7 +32,7 @@ const ExamRoots = ({ questions, answers, onAnswer }) => {
                   <span className="exam-roots__label">{givenLabels[question.given]}</span>
                   <span className="exam-roots__text">{question.prompt}</span>
                 </td>
-                <td className="exam-roots__answer-cell">
+                <td className={markClass("exam-roots__answer-cell", marks?.[question.id])}>
                   <input
                     type="text"
                     className="exam-roots__input"
@@ -42,6 +44,7 @@ const ExamRoots = ({ questions, answers, onAnswer }) => {
                     aria-label={`${asked} for question ${index + 1}`}
                     aria-describedby={promptId}
                   />
+                  {marks && <ExamMark correct={marks[question.id]} answer={question.answer} />}
                 </td>
               </tr>
             );

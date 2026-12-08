@@ -1,11 +1,14 @@
 import { useId } from "react";
 import Combobox from "../../common/Combobox/Combobox.jsx";
+import { markClass } from "../../../utils/examGrade.js";
+import ExamMark from "../ExamMark/ExamMark.jsx";
 import "./ExamRelated.css";
 
 // Exam section: each row shows a synonym or antonym of a word, and the user
 // picks that word. `answers` maps a question id to the chosen word;
-// `onAnswer(id, word)` updates one.
-const ExamRelated = ({ questions, wordOptions, answers, onAnswer }) => {
+// `onAnswer(id, word)` updates one. After grading, `marks` maps a question id
+// to true when correct.
+const ExamRelated = ({ questions, wordOptions, answers, onAnswer, marks }) => {
   const id = useId();
 
   return (
@@ -31,7 +34,7 @@ const ExamRelated = ({ questions, wordOptions, answers, onAnswer }) => {
                     </span>
                   </div>
                 </td>
-                <td className="exam-related__word-cell">
+                <td className={markClass("exam-related__word-cell", marks?.[question.id])}>
                   <Combobox
                     options={wordOptions}
                     value={answers[question.id] ?? ""}
@@ -41,6 +44,7 @@ const ExamRelated = ({ questions, wordOptions, answers, onAnswer }) => {
                     aria-label={`Word for question ${index + 1}`}
                     aria-describedby={givenId}
                   />
+                  {marks && <ExamMark correct={marks[question.id]} answer={question.answer} />}
                 </td>
               </tr>
             );

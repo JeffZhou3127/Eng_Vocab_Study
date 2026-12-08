@@ -39,3 +39,7 @@
   margin: 6px 0 16px;
   color: var(--text-muted);
 }
+
+.exam-section__progress--score {
+  color: color-mix(in srgb, var(--method-color) 70%, var(--text));
+}
