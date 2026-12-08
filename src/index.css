@@ -12,7 +12,29 @@
   --card-border: #e6e1d4;
   --card-rule: rgba(70, 120, 190, 0.16);
   --accent: #ef5b3f;
+  --on-color: #1a1c22;
+
+  /* Study set colors, picked by id % 10 (see src/utils/setColor.js). */
+  --set-color-0: #ef5b3f;
+  --set-color-1: #f08a24;
+  --set-color-2: #d9a400;
+  --set-color-3: #6fae2e;
+  --set-color-4: #22a06b;
+  --set-color-5: #13a3a3;
+  --set-color-6: #3b7ddd;
+  --set-color-7: #5a5fd6;
+  --set-color-8: #9150d0;
+  --set-color-9: #dd4f8c;
+
+  /* Review method colors. */
+  --method-learn: #3b7ddd;
+  --method-recall: #22a06b;
+  --method-context: #9150d0;
+  --method-exam: #d9a400;
+
   --highlight: rgba(255, 196, 61, 0.55);
+  --overlay: rgba(35, 38, 47, 0.45);
+  --button-disabled-bg: #e4e1d8;
   --shadow: 0 1px 2px rgba(35, 38, 47, 0.06), 0 6px 16px rgba(35, 38, 47, 0.1);
   --shadow-raised: 0 4px 8px rgba(35, 38, 47, 0.08), 0 18px 36px rgba(35, 38, 47, 0.16);
 }
@@ -27,7 +49,26 @@
     --card-border: #343a49;
     --card-rule: rgba(140, 170, 220, 0.14);
     --accent: #ff7a5c;
+
+    --set-color-0: #ff7a5c;
+    --set-color-1: #ffa04d;
+    --set-color-2: #f5c542;
+    --set-color-3: #97d15a;
+    --set-color-4: #4cc98f;
+    --set-color-5: #3fcccc;
+    --set-color-6: #6aa3ff;
+    --set-color-7: #8a8fff;
+    --set-color-8: #b989f2;
+    --set-color-9: #ff7fb3;
+
+    --method-learn: #6aa3ff;
+    --method-recall: #4cc98f;
+    --method-context: #b989f2;
+    --method-exam: #f5c542;
+
     --highlight: rgba(255, 196, 61, 0.35);
+    --overlay: rgba(0, 0, 0, 0.6);
+    --button-disabled-bg: #343a49;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px rgba(0, 0, 0, 0.35);
     --shadow-raised: 0 4px 8px rgba(0, 0, 0, 0.35), 0 18px 36px rgba(0, 0, 0, 0.5);
   }

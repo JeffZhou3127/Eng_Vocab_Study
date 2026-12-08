@@ -26,6 +26,9 @@ No test runner is configured. If tests are needed, Vitest is the natural fit wit
 - Dark mode follows the device setting through a `@media (prefers-color-scheme: dark)` block that overrides the same variables. There is no toggle. New colors need both a light value and a dark value.
 - Fonts are Fredoka (`--font-heading`) and Nunito (`--font-body`), loaded from Google Fonts in [index.html](index.html).
 - Class names follow BEM, prefixed with the component or view name, e.g. `study-set-card__title` and `homepage__cards`.
+- Colored elements read a local custom property set through inline `style`: `--set-color` for study sets (from `getSetColor(id)` in [src/utils/setColor.js](src/utils/setColor.js), which cycles through `--set-color-0`…`--set-color-9` by `id % 10`) and `--method-color` for review methods (`--method-learn`/`-recall`/`-context`/`-exam`). Tints use `color-mix()` rather than separate "soft" variables. Text on colored fills uses `--on-color`.
+- Icons live in `src/assets/icons/` as single-color SVGs. Components import them as URLs and paint them with a CSS `mask` plus `background-color` set to a theme color (e.g. `var(--method-color)`), so the icon color follows the theme (see `ReviewMethodCard`).
+- Popups use a native `<dialog>` opened with `showModal()` (see `ReviewMethodModal`). The backdrop is styled through `::backdrop` with `--overlay` and a blur.
 - `StudySetCards` cards are fixed 240px squares. The title is clamped to 2 lines, the description to 3 and the author to 1, so long text ends in "…" instead of resizing the card.
 
 ## Stack notes

@@ -1,0 +1,159 @@
+html:has(.review-method-modal[open]) {
+  overflow: hidden;
+}
+
+.review-method-modal {
+  box-sizing: border-box;
+  width: min(760px, 100% - 32px);
+  max-height: calc(100% - 32px);
+  padding: 0;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  --modal-color: var(--set-color, var(--accent));
+  border-top: 10px solid var(--modal-color);
+  border-radius: 14px;
+  box-shadow: var(--shadow-raised);
+}
+
+.review-method-modal[open] {
+  animation: review-method-modal-in 0.2s ease-out;
+}
+
+.review-method-modal::backdrop {
+  background: var(--overlay);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.review-method-modal[open]::backdrop {
+  animation: review-method-modal-fade 0.2s ease-out;
+}
+
+.review-method-modal__panel {
+  position: relative;
+  padding: 28px 28px 24px;
+}
+
+.review-method-modal__close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.review-method-modal__close:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--modal-color) 14%, transparent);
+}
+
+.review-method-modal__close:focus-visible {
+  outline: 3px solid var(--modal-color);
+  outline-offset: 2px;
+}
+
+.review-method-modal__title {
+  margin: 0 40px 6px 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.35rem, 2.5vw, 1.7rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.review-method-modal__highlight {
+  padding: 0 4px;
+  background-image: linear-gradient(transparent 60%, var(--highlight) 60%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.review-method-modal__subtitle {
+  margin: 0 0 22px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.review-method-modal__methods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.review-method-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.review-method-modal__study {
+  min-width: 140px;
+  padding: 12px 28px;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--on-color);
+  background: var(--method-color, var(--modal-color));
+  border: none;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.review-method-modal__study:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-raised);
+}
+
+.review-method-modal__study:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 0.08s;
+}
+
+.review-method-modal__study:focus-visible {
+  outline: 3px solid var(--method-color, var(--modal-color));
+  outline-offset: 3px;
+}
+
+.review-method-modal__study:disabled {
+  color: var(--text-muted);
+  background: var(--button-disabled-bg);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+@keyframes review-method-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+@keyframes review-method-modal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-method-modal[open],
+  .review-method-modal[open]::backdrop {
+    animation: none;
+  }
+
+  .review-method-modal__study {
+    transition: none;
+  }
+}

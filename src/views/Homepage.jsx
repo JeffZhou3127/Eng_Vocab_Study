@@ -1,4 +1,7 @@
+import { useState } from "react";
 import StudySetCards from "../components/StudySetCards/StudySetCards.jsx";
+import ReviewMethodModal from "../components/ReviewMethodModal/ReviewMethodModal.jsx";
+import { getSetColor } from "../utils/setColor.js";
 import "./Homepage.css";
 
 const studySets = [
@@ -17,6 +20,14 @@ const studySets = [
 ];
 
 const Homepage = () => {
+  const [selectedSet, setSelectedSet] = useState(null);
+
+  const handleStudy = (method) => {
+    // Placeholder until study routes exist.
+    console.log("Study", selectedSet, method);
+    setSelectedSet(null);
+  };
+
   return (
     <main className="homepage">
       <h1 className="homepage__title">
@@ -29,9 +40,19 @@ const Homepage = () => {
             title={set.title}
             description={set.description}
             author={set.author}
+            color={getSetColor(set.id)}
+            onClick={() => setSelectedSet(set)}
           />
         ))}
       </div>
+      {selectedSet && (
+        <ReviewMethodModal
+          studySet={selectedSet}
+          color={getSetColor(selectedSet.id)}
+          onClose={() => setSelectedSet(null)}
+          onStudy={handleStudy}
+        />
+      )}
     </main>
   );
 };
