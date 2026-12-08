@@ -6,11 +6,13 @@ import ExamMatching from "../../components/exam/ExamMatching/ExamMatching.jsx";
 import ExamRelated from "../../components/exam/ExamRelated/ExamRelated.jsx";
 import ExamRoots from "../../components/exam/ExamRoots/ExamRoots.jsx";
 import ExamSection from "../../components/exam/ExamSection/ExamSection.jsx";
+import ExamStory from "../../components/exam/ExamStory/ExamStory.jsx";
 import { getStudySetBySlug } from "../../data/studySets.js";
 import { selectVocabSet } from "../../store/vocabSlice.js";
 import { buildMatchingRows, getPartOfSpeechOptions, getWordOptions } from "../../utils/examMatching.js";
 import { buildRelatedQuestions } from "../../utils/examRelated.js";
 import { buildRootQuestions } from "../../utils/examRoots.js";
+import { buildStory } from "../../utils/examStory.js";
 import { getSetColor } from "../../utils/setColor.js";
 import "./Exam.css";
 
@@ -57,6 +59,23 @@ const Exam = () => {
   };
   const relatedAnswered = relatedQuestions.filter((question) => relatedAnswers[question.id]).length;
 
+  // Section 4: a story with a blank for every word. Answers by blank id: the chosen word.
+  const story = useMemo(() => buildStory(words, slug), [words, slug]);
+  const [storyAnswers, setStoryAnswers] = useState({});
+  const answerStory = (blankId, word) => {
+    setStoryAnswers((current) => ({ ...current, [blankId]: word }));
+  };
+  const storyAnswered = story ? story.blanks.filter((blank) => storyAnswers[blank.id]).length : 0;
+
+  // Sections a set cannot fill are left out, and the rest are numbered in order.
+  const shownSections = [
+    "matching",
+    rootQuestions.length > 0 && "roots",
+    relatedQuestions.length > 0 && "related",
+    story && "story",
+  ].filter(Boolean);
+  const sectionNumber = (key) => shownSections.indexOf(key) + 1;
+
   return (
     <main className="exam" style={{ "--set-color": color, "--method-color": "var(--method-exam)" }}>
       <BackButton to={backTo}>Back to study sets</BackButton>
@@ -75,7 +94,7 @@ const Exam = () => {
       ) : (
         <form className="exam__form" onSubmit={(event) => event.preventDefault()}>
           <ExamSection
-            number={1}
+            number={sectionNumber("matching")}
             title="Matching definitions"
             instructions="For each definition, choose the word it describes and that word's part of speech."
             answered={matchingAnswered}
@@ -91,7 +110,7 @@ const Exam = () => {
           </ExamSection>
           {rootQuestions.length > 0 && (
             <ExamSection
-              number={2}
+              number={sectionNumber("roots")}
               title="Roots"
               instructions="Type the meaning of each root, or the root that has each meaning."
               answered={rootsAnswered}
@@ -102,7 +121,7 @@ const Exam = () => {
           )}
           {relatedQuestions.length > 0 && (
             <ExamSection
-              number={rootQuestions.length > 0 ? 3 : 2}
+              number={sectionNumber("related")}
               title="Synonyms and antonyms"
               instructions="Choose the word that each synonym or antonym belongs to."
               answered={relatedAnswered}
@@ -114,6 +133,17 @@ const Exam = () => {
                 answers={relatedAnswers}
                 onAnswer={answerRelated}
               />
+            </ExamSection>
+          )}
+          {story && (
+            <ExamSection
+              number={sectionNumber("story")}
+              title="Fill in the blanks"
+              instructions="Choose the word that best completes each blank in the story."
+              answered={storyAnswered}
+              total={story.blanks.length}
+            >
+              <ExamStory story={story} answers={storyAnswers} onAnswer={answerStory} />
             </ExamSection>
           )}
         </form>

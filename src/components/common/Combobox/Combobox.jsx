@@ -15,7 +15,8 @@ const filterOptions = (options, query) => {
 // A dropdown you can type into to search its options. `value` is the chosen
 // option ("" for none). Typed text that doesn't match an option is dropped
 // when the field loses focus, so `onChange` only ever receives an option or "".
-const Combobox = ({ options, value, onChange, placeholder, emptyText = "No matches", ...inputProps }) => {
+// `className` goes on the wrapper; other props go on the input.
+const Combobox = ({ options, value, onChange, placeholder, emptyText = "No matches", className, ...inputProps }) => {
   const id = useId();
   const listId = `${id}-list`;
   const optionId = (index) => `${id}-option-${index}`;
@@ -94,7 +95,7 @@ const Combobox = ({ options, value, onChange, placeholder, emptyText = "No match
   };
 
   return (
-    <div className={`combobox${open ? " combobox--open" : ""}`}>
+    <div className={["combobox", open && "combobox--open", className].filter(Boolean).join(" ")}>
       <input
         {...inputProps}
         ref={inputRef}
