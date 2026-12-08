@@ -22,7 +22,7 @@ const Homepage = () => {
   };
 
   const handleStudy = (method) => {
-    if (method === "learn" || method === "recall") {
+    if (method === "learn" || method === "recall" || method === "context") {
       navigate(`/${method}?set=${encodeURIComponent(selectedSet.slug)}`);
       return;
     }
