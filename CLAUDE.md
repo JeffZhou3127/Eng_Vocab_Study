@@ -25,3 +25,4 @@ No test runner is configured. If tests are needed, Vitest is the natural fit wit
 ## Code style
 
 - Use double quotes for strings and always end statements with semicolons. No formatter or lint rule enforces this, so follow it by hand.
+- Write every function as an arrow function (e.g. `const App = () => { ... };`), including components; don't use function declarations.
