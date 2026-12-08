@@ -1,5 +1,5 @@
 .homepage__title {
-  margin: 0 0 40px;
+  margin: 0 0 12px;
   font-family: var(--font-heading);
   font-size: clamp(1.6rem, 3vw, 2.2rem);
   font-weight: 600;
@@ -7,10 +7,39 @@
   color: var(--text);
 }
 
+.homepage__description {
+  max-width: 60ch;
+  margin: 0 0 40px;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
 .homepage__cards {
   display: flex;
   flex-wrap: wrap;
   gap: 28px;
+}
+
+.homepage__footer {
+  max-width: 60ch;
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--card-border);
+}
+
+.homepage__request {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.homepage__note {
+  margin: 0;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--text-muted);
 }
 
 .homepage__highlight {
