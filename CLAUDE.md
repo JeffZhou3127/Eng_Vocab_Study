@@ -1,0 +1,27 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project state
+
+`eng-vocab-study` is a freshly scaffolded React 19 + Vite 8 app (from the `create-vite` React JS template). There is no application code yet: [src/App.jsx](src/App.jsx) renders an empty fragment, and `src/assets/` plus `public/` still hold template images. Treat the template leftovers as disposable when building features.
+
+## Commands
+
+- `npm run dev`: start the Vite dev server with HMR
+- `npm run build`: production build to `dist/`
+- `npm run preview`: serve the built `dist/`
+- `npm run lint`: run oxlint (config in [.oxlintrc.json](.oxlintrc.json))
+
+No test runner is configured. If tests are needed, Vitest is the natural fit with Vite (it would need to be installed).
+
+## Stack notes
+
+- Plain JavaScript/JSX (no TypeScript), ES modules (`"type": "module"`).
+- Entry: [index.html](index.html) loads [src/main.jsx](src/main.jsx), which mounts `<App />` inside `StrictMode` (effects run twice in dev).
+- Linting uses **oxlint**, not ESLint. Enabled plugins: `react`, `oxc`. Notable rules: `react/rules-of-hooks` (error) and `react/only-export-components` (warn; keeps component files Fast Refresh–compatible, so put non-component exports in separate modules).
+- The React Compiler is not enabled.
+
+## Code style
+
+- Use double quotes for strings and always end statements with semicolons. No formatter or lint rule enforces this, so follow it by hand.
