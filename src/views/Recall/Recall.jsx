@@ -1,0 +1,238 @@
+import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
+import { useSelector } from "react-redux";
+import BackButton from "../../components/common/BackButton/BackButton.jsx";
+import Flashcard from "../../components/recall/Flashcard/Flashcard.jsx";
+import RecallResults from "../../components/recall/RecallResults/RecallResults.jsx";
+import { getStudySetBySlug } from "../../data/studySets.js";
+import { recallFields, getRecallField, DEFAULT_RECALL_FIELD } from "../../data/recallFields.js";
+import { recallRatings } from "../../data/recallRatings.js";
+import { selectVocabSet } from "../../store/vocabSlice.js";
+import { buildDeck, requeueCard } from "../../utils/recallDeck.js";
+import { getSetColor } from "../../utils/setColor.js";
+import "./Recall.css";
+
+const isTypingTarget = (target) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+
+// How long the card flashes the rating's color before the next card shows.
+const FLASH_MS = 450;
+
+// Flashcard review of a study set. The set comes from ?set=<slug>.
+const Recall = () => {
+  const [searchParams] = useSearchParams();
+  const slug = searchParams.get("set");
+  const studySet = getStudySetBySlug(slug);
+  const vocabSet = useSelector(selectVocabSet(slug));
+  const words = vocabSet?.words ?? [];
+  const title = studySet?.title ?? vocabSet?.title ?? "Study set";
+  const color = studySet ? getSetColor(studySet.id) : undefined;
+  const backTo = studySet ? `/?set=${encodeURIComponent(studySet.slug)}&method=recall` : "/";
+
+  // A fresh session for a field: a shuffled deck, the current position in it
+  // and how each card was rated (keyed by card id).
+  const newSession = (key) => ({ deck: buildDeck(words, key), position: 0, ratings: {} });
+
+  const [fieldKey, setFieldKey] = useState(DEFAULT_RECALL_FIELD);
+  // One session per "Test on" field, so switching fields keeps each one's progress.
+  const [sessions, setSessions] = useState(() => ({ [DEFAULT_RECALL_FIELD]: newSession(DEFAULT_RECALL_FIELD) }));
+  const [flipped, setFlipped] = useState(false);
+  // Key of the rating whose color the card is flashing before it advances.
+  const [flash, setFlash] = useState(null);
+
+  const field = getRecallField(fieldKey);
+  const { deck, position, ratings } = sessions[fieldKey];
+  const card = deck[position];
+  const finished = deck.length > 0 && position >= deck.length;
+
+  // Updates the current field's session only.
+  const updateSession = useCallback(
+    (update) => setSessions((current) => ({ ...current, [fieldKey]: update(current[fieldKey]) })),
+    [fieldKey],
+  );
+
+  // Starts the current field over on a freshly shuffled deck.
+  const practiceAgain = () => {
+    updateSession(() => newSession(fieldKey));
+    setFlipped(false);
+    setFlash(null);
+  };
+
+  // Records the rating and moves on; past the last card the results show.
+  // Cards rated Don't remember or Close go back into the deck to be tested
+  // again later. The results count each card's first rating only.
+  const advance = useCallback(
+    (key) => {
+      if (!card) return;
+      const requeue = recallRatings.find((item) => item.key === key)?.requeue;
+      updateSession((session) => ({
+        deck: requeue ? requeueCard(session.deck, session.position) : session.deck,
+        position: session.position + 1,
+        ratings: card.id in session.ratings ? session.ratings : { ...session.ratings, [card.id]: key },
+      }));
+      setFlipped(false);
+    },
+    [card, updateSession],
+  );
+
+  // Rating flashes the card in the rating's color, then advances. A card can
+  // only be rated once it has been flipped, and only once per flash.
+  const rate = useCallback(
+    (key) => {
+      if (!card || !flipped || flash) return;
+      setFlash(key);
+    },
+    [card, flipped, flash],
+  );
+
+  useEffect(() => {
+    if (!flash) return undefined;
+    const timer = setTimeout(() => {
+      advance(flash);
+      setFlash(null);
+    }, FLASH_MS);
+    return () => clearTimeout(timer);
+  }, [flash, advance]);
+
+  // While a card is showing, Space flips it anywhere on the page and the arrow
+  // keys rate it. preventDefault stops the page from scrolling and a focused
+  // button from being pressed.
+  useEffect(() => {
+    if (!card) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (isTypingTarget(event.target)) return;
+      if (event.code === "Space") {
+        event.preventDefault();
+        if (!event.repeat && !flash) setFlipped((value) => !value);
+        return;
+      }
+      const rating = recallRatings.find((item) => item.shortcut === event.key);
+      if (rating) {
+        event.preventDefault();
+        if (!event.repeat) rate(rating.key);
+      }
+    };
+    const handleKeyUp = (event) => {
+      if (event.code === "Space" && !isTypingTarget(event.target)) event.preventDefault();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keyup", handleKeyUp);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
+    };
+  }, [card, flash, rate]);
+
+  // Switches fields, resuming where that field was left (or starting it).
+  const selectField = (key) => {
+    if (key === fieldKey) return;
+    setSessions((current) => (key in current ? current : { ...current, [key]: newSession(key) }));
+    setFieldKey(key);
+    setFlipped(false);
+    setFlash(null);
+  };
+
+  const counts = Object.fromEntries(recallRatings.map((item) => [item.key, 0]));
+  Object.values(ratings).forEach((key) => {
+    counts[key] += 1;
+  });
+
+  return (
+    <main className="recall" style={{ "--set-color": color, "--method-color": "var(--method-recall)" }}>
+      <BackButton to={backTo}>Back to study sets</BackButton>
+      <header className="recall__header">
+        <h1 className="recall__title">
+          <span className="recall__highlight">{title}</span>
+        </h1>
+        <p className="recall__subtitle">
+          <span className="recall__method">Recall</span>
+          {words.length} {words.length === 1 ? "word" : "words"}
+        </p>
+      </header>
+      {words.length > 0 ? (
+        <>
+          <div className="recall__toolbar">
+            <div className="recall__fields" role="radiogroup" aria-label="Test on">
+              <span className="recall__fields-label" aria-hidden="true">
+                Test on
+              </span>
+              {recallFields.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={item.key === fieldKey}
+                  className={`recall__field${item.key === fieldKey ? " recall__field--active" : ""}`}
+                  onClick={() => selectField(item.key)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {finished ? (
+            <RecallResults
+              counts={counts}
+              total={Object.keys(ratings).length}
+              onPracticeAgain={practiceAgain}
+            />
+          ) : card ? (
+            <>
+              <p className="recall__progress">
+                {position + 1} / {deck.length}
+              </p>
+              <Flashcard
+                key={`${fieldKey}:${card.id}:${position}`}
+                card={card}
+                field={field}
+                flipped={flipped}
+                flashColor={flash ? recallRatings.find((item) => item.key === flash).color : null}
+                onFlip={() => {
+                  if (!flash) setFlipped(!flipped);
+                }}
+              />
+              <div className="recall__footer">
+                <div className="recall__ratings">
+                  {recallRatings.map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      className="recall__rate"
+                      style={{ "--rate-color": item.color }}
+                      disabled={!flipped || flash !== null}
+                      onClick={() => rate(item.key)}
+                    >
+                      {item.shortcut === "ArrowLeft" && (
+                        <span className="recall__rate-key" aria-hidden="true">
+                          {item.shortcutLabel}
+                        </span>
+                      )}
+                      {item.label}
+                      {item.shortcut === "ArrowRight" && (
+                        <span className="recall__rate-key" aria-hidden="true">
+                          {item.shortcutLabel}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+                <p className="recall__hint">
+                  Click the card or press Space to flip. Press ← for Don&apos;t remember, → for Remembered.
+                </p>
+              </div>
+            </>
+          ) : (
+            <p className="recall__empty">No words in this set have {field.label.toLowerCase()} to test.</p>
+          )}
+        </>
+      ) : (
+        <p className="recall__empty">This study set has no words yet.</p>
+      )}
+    </main>
+  );
+};
+
+export default Recall;
