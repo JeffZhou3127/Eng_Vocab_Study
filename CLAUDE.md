@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-`eng-vocab-study` is a freshly scaffolded React 19 + Vite 8 app (from the `create-vite` React JS template). [src/App.jsx](src/App.jsx) sets up React Router with `Homepage` at `/`. The template's images have been removed, but its stylesheets ([src/App.css](src/App.css), [src/index.css](src/index.css)) remain; treat them as disposable when building features.
+`eng-vocab-study` is a freshly scaffolded React 19 + Vite 8 app (from the `create-vite` React JS template). [src/App.jsx](src/App.jsx) sets up React Router with `Homepage` at `/`. `Homepage` renders a `StudySetCards` card for each entry in its `studySets` array (`id`, `title`, `description`, `author`); the data is hardcoded there for now. The template's images have been removed, but its stylesheets ([src/App.css](src/App.css), [src/index.css](src/index.css)) remain; treat them as disposable when building features.
 
 ## Commands
 
@@ -19,6 +19,14 @@ No test runner is configured. If tests are needed, Vitest is the natural fit wit
 
 - `src/views/`: page-level components, one per route. Routes are defined in [src/App.jsx](src/App.jsx) with React Router (the `react-router` package).
 - `src/components/`: reusable components. Each lives in its own PascalCase folder named after the component, holding `ComponentName.jsx` and `ComponentName.css`; the `.jsx` imports its own `.css`. Example: [src/components/StudySetCards/StudySetCards.jsx](src/components/StudySetCards/StudySetCards.jsx).
+
+## Styling
+
+- Theme colors, fonts and shadows are CSS variables on `:root` in [src/index.css](src/index.css). Use these variables rather than hardcoded colors.
+- Dark mode follows the device setting through a `@media (prefers-color-scheme: dark)` block that overrides the same variables. There is no toggle. New colors need both a light value and a dark value.
+- Fonts are Fredoka (`--font-heading`) and Nunito (`--font-body`), loaded from Google Fonts in [index.html](index.html).
+- Class names follow BEM, prefixed with the component or view name, e.g. `study-set-card__title` and `homepage__cards`.
+- `StudySetCards` cards are fixed 240px squares. The title is clamped to 2 lines, the description to 3 and the author to 1, so long text ends in "…" instead of resizing the card.
 
 ## Stack notes
 

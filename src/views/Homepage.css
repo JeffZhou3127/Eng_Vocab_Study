@@ -7,6 +7,12 @@
   color: var(--text);
 }
 
+.homepage__cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+}
+
 .homepage__highlight {
   padding: 0 4px;
   background-image: linear-gradient(transparent 60%, var(--highlight) 60%);
