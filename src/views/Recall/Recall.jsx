@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useSelector } from "react-redux";
 import BackButton from "../../components/common/BackButton/BackButton.jsx";
 import Flashcard from "../../components/recall/Flashcard/Flashcard.jsx";
+import RecallResults from "../../components/recall/RecallResults/RecallResults.jsx";
 import { getStudySetBySlug } from "../../data/studySets.js";
 import { recallFields, getRecallField, DEFAULT_RECALL_FIELD } from "../../data/recallFields.js";
+import { recallRatings } from "../../data/recallRatings.js";
 import { selectVocabSet } from "../../store/vocabSlice.js";
-import { buildDeck } from "../../utils/recallDeck.js";
+import { buildDeck, requeueCard } from "../../utils/recallDeck.js";
 import { getSetColor } from "../../utils/setColor.js";
 import "./Recall.css";
 
@@ -29,19 +31,56 @@ const Recall = () => {
   const [deck, setDeck] = useState(() => buildDeck(words, DEFAULT_RECALL_FIELD));
   const [position, setPosition] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  // How each card of the current deck was rated, keyed by card id.
+  const [ratings, setRatings] = useState({});
 
   const field = getRecallField(fieldKey);
   const card = deck[position];
+  const finished = deck.length > 0 && position >= deck.length;
 
-  // Space flips the card anywhere on the page. preventDefault stops the page
-  // from scrolling and a focused button from being pressed.
+  // Starts over on a freshly shuffled deck.
+  const restart = (key) => {
+    setDeck(buildDeck(words, key));
+    setPosition(0);
+    setRatings({});
+    setFlipped(false);
+  };
+
+  // Records the rating and moves on; past the last card the results show.
+  // A card can only be rated once it has been flipped. Cards rated Don't
+  // remember or Close go back into the deck to be tested again later. The
+  // results count each card's first rating only.
+  const rate = useCallback(
+    (key) => {
+      if (!card || !flipped) return;
+      setRatings((current) => (card.id in current ? current : { ...current, [card.id]: key }));
+      if (recallRatings.find((item) => item.key === key)?.requeue) {
+        setDeck((current) => requeueCard(current, position));
+      }
+      setPosition(position + 1);
+      setFlipped(false);
+    },
+    [card, flipped, position],
+  );
+
+  // While a card is showing, Space flips it anywhere on the page and the arrow
+  // keys rate it. preventDefault stops the page from scrolling and a focused
+  // button from being pressed.
   useEffect(() => {
-    if (deck.length === 0) return undefined;
+    if (!card) return undefined;
 
     const handleKeyDown = (event) => {
-      if (event.code !== "Space" || isTypingTarget(event.target)) return;
-      event.preventDefault();
-      if (!event.repeat) setFlipped((value) => !value);
+      if (isTypingTarget(event.target)) return;
+      if (event.code === "Space") {
+        event.preventDefault();
+        if (!event.repeat) setFlipped((value) => !value);
+        return;
+      }
+      const rating = recallRatings.find((item) => item.shortcut === event.key);
+      if (rating) {
+        event.preventDefault();
+        if (!event.repeat) rate(rating.key);
+      }
     };
     const handleKeyUp = (event) => {
       if (event.code === "Space" && !isTypingTarget(event.target)) event.preventDefault();
@@ -53,25 +92,17 @@ const Recall = () => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
     };
-  }, [deck.length]);
+  }, [card, rate]);
 
   const selectField = (key) => {
     setFieldKey(key);
-    setDeck(buildDeck(words, key));
-    setPosition(0);
-    setFlipped(false);
+    restart(key);
   };
 
-  // After the last card, start over with a freshly shuffled deck.
-  const goNext = () => {
-    if (position + 1 < deck.length) {
-      setPosition(position + 1);
-    } else {
-      setDeck(buildDeck(words, fieldKey));
-      setPosition(0);
-    }
-    setFlipped(false);
-  };
+  const counts = Object.fromEntries(recallRatings.map((item) => [item.key, 0]));
+  Object.values(ratings).forEach((key) => {
+    counts[key] += 1;
+  });
 
   return (
     <main className="recall" style={{ "--set-color": color, "--method-color": "var(--method-recall)" }}>
@@ -106,23 +137,52 @@ const Recall = () => {
               ))}
             </div>
           </div>
-          {card ? (
+          {finished ? (
+            <RecallResults
+              counts={counts}
+              total={Object.keys(ratings).length}
+              onPracticeAgain={() => restart(fieldKey)}
+            />
+          ) : card ? (
             <>
+              <p className="recall__progress">
+                {position + 1} / {deck.length}
+              </p>
               <Flashcard
-                key={card.id}
+                key={`${card.id}:${position}`}
                 card={card}
                 field={field}
                 flipped={flipped}
                 onFlip={() => setFlipped(!flipped)}
               />
-              <p className="recall__hint">Click the card or press Space to flip.</p>
               <div className="recall__footer">
-                <span className="recall__progress">
-                  {position + 1} / {deck.length}
-                </span>
-                <button type="button" className="recall__next" onClick={goNext}>
-                  Next
-                </button>
+                <div className="recall__ratings">
+                  {recallRatings.map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      className="recall__rate"
+                      style={{ "--rate-color": item.color }}
+                      disabled={!flipped}
+                      onClick={() => rate(item.key)}
+                    >
+                      {item.shortcut === "ArrowLeft" && (
+                        <span className="recall__rate-key" aria-hidden="true">
+                          {item.shortcutLabel}
+                        </span>
+                      )}
+                      {item.label}
+                      {item.shortcut === "ArrowRight" && (
+                        <span className="recall__rate-key" aria-hidden="true">
+                          {item.shortcutLabel}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+                <p className="recall__hint">
+                  Click the card or press Space to flip. Press ← for Don&apos;t remember, → for Remembered.
+                </p>
               </div>
             </>
           ) : (

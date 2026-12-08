@@ -64,6 +64,17 @@ const wordCards = (words, fieldKey) =>
     .filter((entry) => hasValue(entry[fieldKey]))
     .map((entry) => ({ id: `word:${entry.word}`, term: entry.word, termKind: "word", value: entry[fieldKey] }));
 
+// Returns a copy of `deck` with the card at `index` placed again at a random
+// later spot, never directly after `index` unless it is the last card.
+export const requeueCard = (deck, index) => {
+  const next = [...deck];
+  const lastSpot = next.length;
+  const firstSpot = Math.min(index + 2, lastSpot);
+  const spot = firstSpot + Math.floor(Math.random() * (lastSpot - firstSpot + 1));
+  next.splice(spot, 0, deck[index]);
+  return next;
+};
+
 // Builds a shuffled deck of flashcards testing `fieldKey`. On reversible
 // fields about half the cards are reversed: they show the answer first.
 export const buildDeck = (words, fieldKey) => {

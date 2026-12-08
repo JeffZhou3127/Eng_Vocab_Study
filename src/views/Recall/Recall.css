@@ -86,14 +86,13 @@
   border-color: var(--method-color);
 }
 
-.recall__field:focus-visible,
-.recall__next:focus-visible {
+.recall__field:focus-visible {
   outline: 3px solid var(--method-color);
   outline-offset: 2px;
 }
 
 .recall__hint {
-  margin: 14px 0 0;
+  margin: 0;
   font-size: 0.85rem;
   color: var(--text-muted);
   text-align: center;
@@ -101,49 +100,84 @@
 
 .recall__footer {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  gap: 12px;
   width: min(640px, 100%);
   margin: 20px auto 0;
 }
 
 .recall__progress {
+  width: min(640px, 100%);
+  margin: 0 auto 10px;
+  text-align: center;
   font-family: var(--font-heading);
   font-size: 1rem;
   font-weight: 600;
   color: var(--text-muted);
 }
 
-.recall__next {
-  min-width: 140px;
-  padding: 12px 28px;
+.recall__ratings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.recall__rate {
+  display: inline-flex;
+  flex: 1 1 160px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
   font-family: var(--font-heading);
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 600;
-  color: var(--on-color);
-  background: var(--method-color);
-  border: none;
+  color: var(--rate-color);
+  background: var(--card-bg);
+  border: 2px solid var(--rate-color);
   border-radius: 999px;
-  box-shadow: var(--shadow);
   cursor: pointer;
   transition:
     transform 0.18s ease,
-    box-shadow 0.18s ease;
+    box-shadow 0.18s ease,
+    background-color 0.15s ease;
 }
 
-.recall__next:hover {
+.recall__rate:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--rate-color) 12%, var(--card-bg));
+  box-shadow: var(--shadow);
   transform: translateY(-2px);
-  box-shadow: var(--shadow-raised);
 }
 
-.recall__next:active {
+/* Grayed out until the card is flipped. */
+.recall__rate:disabled {
+  color: var(--text-muted);
+  background: var(--button-disabled-bg);
+  border-color: var(--card-border);
+  cursor: not-allowed;
+}
+
+.recall__rate:active:not(:disabled) {
   transform: scale(0.97);
   transition-duration: 0.08s;
 }
 
+.recall__rate:focus-visible {
+  outline: 3px solid var(--rate-color);
+  outline-offset: 2px;
+}
+
+.recall__rate-key {
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .recall__field,
-  .recall__next {
+  .recall__rate {
     transition: none;
   }
 }

@@ -36,6 +36,10 @@
   --chip-synonym: #22a06b;
   --chip-antonym: #e5484d;
 
+  --rating-forgot: #e5484d;
+  --rating-close: #d9a400;
+  --rating-remembered: #22a06b;
+
   --highlight: rgba(255, 196, 61, 0.55);
   --overlay: rgba(35, 38, 47, 0.45);
   --button-disabled-bg: #e4e1d8;
@@ -72,6 +76,10 @@
 
     --chip-synonym: #4cc98f;
     --chip-antonym: #ff6b6f;
+
+    --rating-forgot: #ff6b6f;
+    --rating-close: #f5c542;
+    --rating-remembered: #4cc98f;
 
     --highlight: rgba(255, 196, 61, 0.35);
     --overlay: rgba(0, 0, 0, 0.6);
