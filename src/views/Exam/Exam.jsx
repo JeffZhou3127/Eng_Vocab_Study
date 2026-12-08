@@ -1,21 +1,41 @@
+import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useSelector } from "react-redux";
 import BackButton from "../../components/common/BackButton/BackButton.jsx";
+import ExamMatching from "../../components/exam/ExamMatching/ExamMatching.jsx";
 import { getStudySetBySlug } from "../../data/studySets.js";
 import { selectVocabSet } from "../../store/vocabSlice.js";
+import { buildMatchingRows, getPartOfSpeechOptions, getWordOptions } from "../../utils/examMatching.js";
 import { getSetColor } from "../../utils/setColor.js";
 import "./Exam.css";
 
-// Practice exam for a study set. The set comes from ?set=<slug>.
+// Practice exam for a study set, filled out as one long form split into
+// sections. The set comes from ?set=<slug>.
 const Exam = () => {
   const [searchParams] = useSearchParams();
   const slug = searchParams.get("set");
   const studySet = getStudySetBySlug(slug);
   const vocabSet = useSelector(selectVocabSet(slug));
-  const words = vocabSet?.words ?? [];
+  const words = useMemo(() => vocabSet?.words ?? [], [vocabSet]);
   const title = studySet?.title ?? vocabSet?.title ?? "Study set";
   const color = studySet ? getSetColor(studySet.id) : undefined;
   const backTo = studySet ? `/?set=${encodeURIComponent(studySet.slug)}&method=exam` : "/";
+
+  const matchingRows = useMemo(() => buildMatchingRows(words), [words]);
+  const wordOptions = useMemo(() => getWordOptions(words), [words]);
+  const partOfSpeechOptions = useMemo(() => getPartOfSpeechOptions(words), [words]);
+
+  // Matching answers by row id: { word, partOfSpeech }.
+  const [matchingAnswers, setMatchingAnswers] = useState({});
+  const answerMatching = (rowId, field, value) => {
+    setMatchingAnswers((current) => ({
+      ...current,
+      [rowId]: { ...current[rowId], [field]: value },
+    }));
+  };
+  const matchingDone = matchingRows.filter(
+    (row) => matchingAnswers[row.id]?.word && matchingAnswers[row.id]?.partOfSpeech,
+  ).length;
 
   return (
     <main className="exam" style={{ "--set-color": color, "--method-color": "var(--method-exam)" }}>
@@ -29,7 +49,34 @@ const Exam = () => {
           {words.length} {words.length === 1 ? "word" : "words"}
         </p>
       </header>
-      <p className="exam__empty">The practice exam is coming soon.</p>
+
+      {matchingRows.length === 0 ? (
+        <p className="exam__empty">This study set has no words yet.</p>
+      ) : (
+        <form className="exam__form" onSubmit={(event) => event.preventDefault()}>
+          <section className="exam__section" aria-labelledby="exam-matching-title">
+            <div className="exam__section-header">
+              <h2 id="exam-matching-title" className="exam__section-title">
+                <span className="exam__section-number">Section 1</span>
+                Matching definitions
+              </h2>
+              <p className="exam__progress">
+                {matchingDone} / {matchingRows.length} answered
+              </p>
+            </div>
+            <p className="exam__instructions">
+              For each definition, choose the word it describes and that word&apos;s part of speech.
+            </p>
+            <ExamMatching
+              rows={matchingRows}
+              wordOptions={wordOptions}
+              partOfSpeechOptions={partOfSpeechOptions}
+              answers={matchingAnswers}
+              onAnswer={answerMatching}
+            />
+          </section>
+        </form>
+      )}
     </main>
   );
 };

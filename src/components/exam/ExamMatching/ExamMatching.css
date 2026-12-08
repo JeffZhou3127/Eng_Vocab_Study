@@ -1,0 +1,138 @@
+/* No overflow clipping here, so the word dropdowns can extend past the table. */
+.exam-matching {
+  --table-color: var(--set-color, var(--accent));
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-top: 10px solid var(--table-color);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.exam-matching__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.exam-matching__table thead th {
+  padding: 14px 16px;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: color-mix(in srgb, var(--table-color) 14%, var(--card-bg));
+  border-bottom: 2px solid color-mix(in srgb, var(--table-color) 45%, transparent);
+  white-space: nowrap;
+}
+
+.exam-matching__word-col {
+  width: 240px;
+}
+
+.exam-matching__pos-col {
+  width: 180px;
+}
+
+.exam-matching__table td {
+  padding: 12px 16px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--card-rule);
+}
+
+.exam-matching__row:last-child td {
+  border-bottom: none;
+}
+
+.exam-matching__row:nth-child(even) {
+  background: color-mix(in srgb, var(--table-color) 4%, transparent);
+}
+
+.exam-matching__definition {
+  font-size: 1rem;
+}
+
+.exam-matching__number {
+  margin-right: 8px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* Native select with the same look and chevron as Combobox. */
+.exam-matching__select-wrap {
+  position: relative;
+}
+
+.exam-matching__select-wrap::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 15px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.exam-matching__select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 38px 9px 12px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  border-radius: 10px;
+  appearance: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.exam-matching__select:hover {
+  border-color: color-mix(in srgb, var(--method-color, var(--accent)) 50%, var(--card-border));
+}
+
+.exam-matching__select:focus {
+  outline: none;
+  border-color: var(--method-color, var(--accent));
+}
+
+/* On narrow screens each row stacks: definition first, then the two fields. */
+@media (max-width: 720px) {
+  .exam-matching__table thead {
+    display: none;
+  }
+
+  .exam-matching__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--card-rule);
+  }
+
+  .exam-matching__row:last-child {
+    border-bottom: none;
+  }
+
+  .exam-matching__table td {
+    padding: 0;
+    border: none;
+  }
+
+  .exam-matching__definition {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  .exam-matching__word-cell,
+  .exam-matching__pos-cell {
+    flex: 1 1 160px;
+  }
+}
