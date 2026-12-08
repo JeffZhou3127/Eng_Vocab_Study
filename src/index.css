@@ -32,6 +32,10 @@
   --method-context: #9150d0;
   --method-exam: #d9a400;
 
+  /* Synonym/antonym chips in the vocab table. */
+  --chip-synonym: #22a06b;
+  --chip-antonym: #e5484d;
+
   --highlight: rgba(255, 196, 61, 0.55);
   --overlay: rgba(35, 38, 47, 0.45);
   --button-disabled-bg: #e4e1d8;
@@ -65,6 +69,9 @@
     --method-recall: #4cc98f;
     --method-context: #b989f2;
     --method-exam: #f5c542;
+
+    --chip-synonym: #4cc98f;
+    --chip-antonym: #ff6b6f;
 
     --highlight: rgba(255, 196, 61, 0.35);
     --overlay: rgba(0, 0, 0, 0.6);

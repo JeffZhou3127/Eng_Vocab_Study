@@ -1,0 +1,28 @@
+.word-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.word-chips--synonym {
+  --chip-color: var(--chip-synonym);
+}
+
+.word-chips--antonym {
+  --chip-color: var(--chip-antonym);
+}
+
+.word-chips__chip {
+  padding: 2px 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--text);
+  background: color-mix(in srgb, var(--chip-color) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--chip-color) 45%, transparent);
+  border-radius: 999px;
+}

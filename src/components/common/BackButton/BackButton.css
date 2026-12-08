@@ -1,0 +1,50 @@
+.back-button {
+  --back-color: var(--set-color, var(--accent));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px 8px 14px;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--card-bg);
+  border: 2px solid var(--back-color);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.back-button:hover {
+  background: color-mix(in srgb, var(--back-color) 14%, var(--card-bg));
+}
+
+.back-button:hover .back-button__arrow {
+  transform: translateX(-3px);
+}
+
+.back-button:active {
+  transform: scale(0.97);
+  transition-duration: 0.08s;
+}
+
+.back-button:focus-visible {
+  outline: 3px solid var(--back-color);
+  outline-offset: 3px;
+}
+
+.back-button__arrow {
+  font-size: 1.15rem;
+  line-height: 1;
+  transition: transform 0.18s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-button,
+  .back-button__arrow {
+    transition: none;
+  }
+}
