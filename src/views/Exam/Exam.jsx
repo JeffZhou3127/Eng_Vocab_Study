@@ -3,11 +3,13 @@ import { useSearchParams } from "react-router";
 import { useSelector } from "react-redux";
 import BackButton from "../../components/common/BackButton/BackButton.jsx";
 import ExamMatching from "../../components/exam/ExamMatching/ExamMatching.jsx";
+import ExamRelated from "../../components/exam/ExamRelated/ExamRelated.jsx";
 import ExamRoots from "../../components/exam/ExamRoots/ExamRoots.jsx";
 import ExamSection from "../../components/exam/ExamSection/ExamSection.jsx";
 import { getStudySetBySlug } from "../../data/studySets.js";
 import { selectVocabSet } from "../../store/vocabSlice.js";
 import { buildMatchingRows, getPartOfSpeechOptions, getWordOptions } from "../../utils/examMatching.js";
+import { buildRelatedQuestions } from "../../utils/examRelated.js";
 import { buildRootQuestions } from "../../utils/examRoots.js";
 import { getSetColor } from "../../utils/setColor.js";
 import "./Exam.css";
@@ -46,6 +48,14 @@ const Exam = () => {
     setRootAnswers((current) => ({ ...current, [questionId]: text }));
   };
   const rootsAnswered = rootQuestions.filter((question) => rootAnswers[question.id]?.trim()).length;
+
+  // Section 3: synonyms and antonyms. Answers by question id: the chosen word.
+  const relatedQuestions = useMemo(() => buildRelatedQuestions(words), [words]);
+  const [relatedAnswers, setRelatedAnswers] = useState({});
+  const answerRelated = (questionId, word) => {
+    setRelatedAnswers((current) => ({ ...current, [questionId]: word }));
+  };
+  const relatedAnswered = relatedQuestions.filter((question) => relatedAnswers[question.id]).length;
 
   return (
     <main className="exam" style={{ "--set-color": color, "--method-color": "var(--method-exam)" }}>
@@ -88,6 +98,22 @@ const Exam = () => {
               total={rootQuestions.length}
             >
               <ExamRoots questions={rootQuestions} answers={rootAnswers} onAnswer={answerRoot} />
+            </ExamSection>
+          )}
+          {relatedQuestions.length > 0 && (
+            <ExamSection
+              number={rootQuestions.length > 0 ? 3 : 2}
+              title="Synonyms and antonyms"
+              instructions="Choose the word that each synonym or antonym belongs to."
+              answered={relatedAnswered}
+              total={relatedQuestions.length}
+            >
+              <ExamRelated
+                questions={relatedQuestions}
+                wordOptions={wordOptions}
+                answers={relatedAnswers}
+                onAnswer={answerRelated}
+              />
             </ExamSection>
           )}
         </form>
