@@ -18,8 +18,9 @@ const Answer = ({ card }) => {
 // the answer on the back; a reversed card swaps them. `field` is an item of
 // recallFields. It is a div with role="button" because the answer can hold
 // lists, which a <button> may not contain. Space is handled by the Recall view
-// for the whole page; Enter is handled here.
-const Flashcard = ({ card, field, flipped, onFlip }) => {
+// for the whole page; Enter is handled here. When `flashColor` is set the card
+// flashes that color (the rating just picked).
+const Flashcard = ({ card, field, flipped, flashColor = null, onFlip }) => {
   const handleKeyDown = (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
@@ -36,7 +37,8 @@ const Flashcard = ({ card, field, flipped, onFlip }) => {
     <div
       role="button"
       tabIndex={0}
-      className={`flashcard${flipped ? " flashcard--flipped" : ""}`}
+      className={`flashcard${flipped ? " flashcard--flipped" : ""}${flashColor ? " flashcard--flash" : ""}`}
+      style={flashColor ? { "--flash-color": flashColor } : undefined}
       aria-pressed={flipped}
       onClick={onFlip}
       onKeyDown={handleKeyDown}

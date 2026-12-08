@@ -143,10 +143,49 @@
   text-align: center;
 }
 
+/* After a rating: the card flashes the rating's color, then holds a tint
+   until the next card shows. */
+.flashcard--flash {
+  cursor: default;
+}
+
+.flashcard--flash:hover .flashcard__inner {
+  translate: none;
+}
+
+.flashcard--flash .flashcard__face {
+  animation: flashcard-flash 0.4s ease-out forwards;
+}
+
+@keyframes flashcard-flash {
+  35% {
+    background: color-mix(in srgb, var(--flash-color) 28%, var(--card-bg));
+    border-color: var(--flash-color);
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--flash-color) 45%, transparent),
+      var(--shadow);
+  }
+
+  100% {
+    background: color-mix(in srgb, var(--flash-color) 18%, var(--card-bg));
+    border-color: var(--flash-color);
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--flash-color) 30%, transparent),
+      var(--shadow);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flashcard__inner,
   .flashcard__face {
     transition: none;
+  }
+
+  /* No pulse: just show the color. */
+  .flashcard--flash .flashcard__face {
+    animation: none;
+    background: color-mix(in srgb, var(--flash-color) 18%, var(--card-bg));
+    border-color: var(--flash-color);
   }
 
   .flashcard:hover .flashcard__inner {
