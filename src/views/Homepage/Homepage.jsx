@@ -10,7 +10,8 @@ import "./Homepage.css";
 const Homepage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const selectedSet = getStudySetBySlug(searchParams.get("set"));
+  const requestedSet = getStudySetBySlug(searchParams.get("set"));
+  const selectedSet = requestedSet?.disabled ? undefined : requestedSet;
   const initialMethod = searchParams.get("method");
 
   const openSet = (set) => {
@@ -39,6 +40,7 @@ const Homepage = () => {
             description={set.description}
             author={set.author}
             color={getSetColor(set.id)}
+            disabled={set.disabled}
             onClick={() => openSet(set)}
           />
         ))}

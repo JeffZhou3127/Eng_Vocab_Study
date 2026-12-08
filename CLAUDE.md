@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-`eng-vocab-study` is a freshly scaffolded React 19 + Vite 8 app (from the `create-vite` React JS template). [src/App.jsx](src/App.jsx) sets up React Router with `Homepage` at `/`, `Learn` at `/learn`, `Recall` at `/recall`, `Context` at `/context` and `Exam` at `/exam`. `Homepage` renders a `StudySetCards` card for each entry in `studySets` from [src/data/studySets.js](src/data/studySets.js) (`id`, `slug`, `title`, `description`, `author`; hardcoded for now). `slug` is the CSV file name and the key of the set's words in Redux.
+`eng-vocab-study` is a freshly scaffolded React 19 + Vite 8 app (from the `create-vite` React JS template). [src/App.jsx](src/App.jsx) sets up React Router with `Homepage` at `/`, `Learn` at `/learn`, `Recall` at `/recall`, `Context` at `/context` and `Exam` at `/exam`. `Homepage` renders a `StudySetCards` card for each entry in `studySets` from [src/data/studySets.js](src/data/studySets.js) (`id`, `slug`, `title`, `description`, `author`, optional `disabled`; hardcoded for now). `slug` is the CSV file name and the key of the set's words in Redux. A `disabled` set's card is grayed out, can't be clicked or focused, and `?set=` for it doesn't open the popup (currently "Vocab Lists 1-6", a "Coming soon" placeholder still pointing at `Vocab_List_6`).
 
 Routes use query params rather than path params:
 - `/?set=<slug>&method=<method>` opens the review-method popup for that set, with `method` (optional) preselected. Opening a card sets `?set=`; closing the popup clears the query.
