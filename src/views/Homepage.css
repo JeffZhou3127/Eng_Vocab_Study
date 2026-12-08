@@ -1,0 +1,15 @@
+.homepage__title {
+  margin: 0 0 40px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.homepage__highlight {
+  padding: 0 4px;
+  background-image: linear-gradient(transparent 60%, var(--highlight) 60%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
