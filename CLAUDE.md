@@ -19,6 +19,8 @@ No test runner is configured. If tests are needed, Vitest is the natural fit wit
 
 - `src/views/`: page-level components, one per route. Routes are defined in [src/App.jsx](src/App.jsx) with React Router (the `react-router` package).
 - `src/components/`: reusable components. Each lives in its own PascalCase folder named after the component, holding `ComponentName.jsx` and `ComponentName.css`; the `.jsx` imports its own `.css`. Example: [src/components/StudySetCards/StudySetCards.jsx](src/components/StudySetCards/StudySetCards.jsx).
+- `src/store/`: Redux Toolkit store ([store.js](src/store/store.js), provided in [src/index.jsx](src/index.jsx)) and slices. `vocabSlice` holds the vocab study sets as `state.vocab.sets`, keyed by CSV file name; read them with `selectVocabSets` / `selectVocabSet(name)`.
+- `src/assets/studySets/indVocab/`: vocab study sets as UTF-8 CSVs (header `Word,Part of Speech,Definition,Root / Prefix / Suffix / Etymology,Synonyms,Antonyms`). [parseVocabCsv.js](src/assets/studySets/indVocab/parseVocabCsv.js) loads every `.csv` in the folder via `import.meta.glob` and parses each row into `{ word, partOfSpeech, definition, etymology, synonyms[], antonyms[] }`. Dropping in a new CSV adds a set automatically.
 
 ## Styling
 
