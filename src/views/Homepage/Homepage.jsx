@@ -22,12 +22,8 @@ const Homepage = () => {
   };
 
   const handleStudy = (method) => {
-    if (method === "learn" || method === "recall" || method === "context") {
-      navigate(`/${method}?set=${encodeURIComponent(selectedSet.slug)}`);
-      return;
-    }
-    // Placeholder until the other study routes exist.
-    console.log("Study", selectedSet, method);
+    // Each review method's id is also its route.
+    navigate(`/${method}?set=${encodeURIComponent(selectedSet.slug)}`);
   };
 
   return (

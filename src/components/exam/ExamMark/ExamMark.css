@@ -1,0 +1,40 @@
+.exam-mark {
+  --mark-color: var(--rating-remembered);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--mark-color) 80%, var(--text));
+}
+
+.exam-mark--wrong {
+  --mark-color: var(--rating-forgot);
+}
+
+.exam-mark--wrong .exam-mark__answer {
+  color: color-mix(in srgb, var(--rating-remembered) 80%, var(--text));
+}
+
+.exam-mark__icon {
+  font-weight: 800;
+}
+
+.exam-mark--inline {
+  display: inline-flex;
+  margin: 0 4px 0 0;
+  vertical-align: middle;
+}
+
+/* A graded field: its border shows the mark. Put on the field's wrapper. */
+.exam-mark-field--correct :is(input, select) {
+  border-color: var(--rating-remembered) !important;
+  background: color-mix(in srgb, var(--rating-remembered) 8%, var(--card-bg)) !important;
+}
+
+.exam-mark-field--wrong :is(input, select) {
+  border-color: var(--rating-forgot) !important;
+  background: color-mix(in srgb, var(--rating-forgot) 8%, var(--card-bg)) !important;
+}

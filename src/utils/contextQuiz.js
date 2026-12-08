@@ -81,7 +81,7 @@ const correctSentences = (slug, entry) => getContextSentences(slug, entry.word)?
 
 // Every root of the set, merged across words by name. Roots with a meaning
 // ("fore- = before") and "from <word>" roots without one are kept apart.
-const collectRoots = (words) => {
+export const collectRoots = (words) => {
   const roots = new Map();
   words.forEach((entry) => {
     entry.roots.forEach((text) => {

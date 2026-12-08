@@ -1,0 +1,45 @@
+.exam-section + .exam-section {
+  margin-top: 40px;
+}
+
+.exam-section__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.exam-section__title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.exam-section__number {
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--method-color) 70%, var(--text));
+}
+
+.exam-section__progress {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.exam-section__instructions {
+  margin: 6px 0 16px;
+  color: var(--text-muted);
+}
+
+.exam-section__progress--score {
+  color: color-mix(in srgb, var(--method-color) 70%, var(--text));
+}

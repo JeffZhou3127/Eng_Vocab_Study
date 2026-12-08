@@ -1,0 +1,49 @@
+/* No overflow clipping here, so the word dropdowns can extend past the card. */
+.exam-story {
+  --table-color: var(--set-color, var(--accent));
+  padding: 22px clamp(18px, 3vw, 32px) 26px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-top: 10px solid var(--table-color);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.exam-story__title {
+  margin: 0 0 12px;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Tall lines leave room for the inline blanks. */
+.exam-story__paragraph {
+  font-size: 1.05rem;
+  line-height: 2.7;
+  color: var(--text);
+}
+
+.exam-story__paragraph + .exam-story__paragraph {
+  margin-top: 14px;
+}
+
+.exam-story__blank {
+  display: inline-block;
+  width: 11rem;
+  max-width: 100%;
+  margin: 0 4px;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+.exam-story__blank .combobox__input {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.exam-story__blank .combobox__list {
+  right: auto;
+  min-width: 100%;
+  width: max-content;
+}

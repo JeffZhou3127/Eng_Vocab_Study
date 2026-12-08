@@ -1,0 +1,98 @@
+.combobox {
+  --combobox-color: var(--method-color, var(--accent));
+  position: relative;
+}
+
+.combobox__input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 38px 9px 12px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  border-radius: 10px;
+  transition: border-color 0.15s ease;
+}
+
+.combobox__input::placeholder {
+  font-weight: normal;
+  color: var(--text-muted);
+}
+
+.combobox__input:hover {
+  border-color: color-mix(in srgb, var(--combobox-color) 50%, var(--card-border));
+}
+
+.combobox__input:focus {
+  outline: none;
+  border-color: var(--combobox-color);
+}
+
+/* Chevron drawn with borders so it follows the text color. */
+.combobox__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 36px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.combobox__toggle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: translate(-50%, -70%) rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+.combobox--open .combobox__toggle::after {
+  transform: translate(-50%, -30%) rotate(-135deg);
+}
+
+.combobox__list {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-raised);
+}
+
+.combobox__option {
+  padding: 7px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.combobox__option[aria-selected="true"] {
+  font-weight: 700;
+}
+
+.combobox__option--active {
+  background: color-mix(in srgb, var(--combobox-color) 18%, transparent);
+}
+
+.combobox__empty {
+  padding: 7px 10px;
+  font-style: italic;
+  color: var(--text-muted);
+}

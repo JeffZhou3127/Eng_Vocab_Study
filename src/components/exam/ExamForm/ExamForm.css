@@ -1,0 +1,66 @@
+.exam-form__fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+/* Graded answers stay readable rather than grayed out. */
+.exam-form__fields:disabled :is(input, select) {
+  opacity: 1;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
+  cursor: default;
+}
+
+.exam-form__fields:disabled .combobox__toggle {
+  display: none;
+}
+
+.exam-form__submit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 40px;
+}
+
+.exam-form__unanswered {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.exam-form__submit-button {
+  min-width: 220px;
+  padding: 14px 32px;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--on-color);
+  background: var(--method-color);
+  border: 2px solid var(--method-color);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.exam-form__submit-button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-raised);
+}
+
+.exam-form__submit-button:focus-visible {
+  outline: 3px solid var(--method-color);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exam-form__submit-button {
+    transition: none;
+  }
+}
