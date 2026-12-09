@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import WordChips from "../WordChips/WordChips.jsx";
+import { matchesVocabQuery } from "../../../utils/vocabSearch.js";
 import "./VocabTable.css";
 
 const Empty = () => (
@@ -16,11 +17,16 @@ const getSenses = (entry) =>
 // Each word is its own <tbody>, with one row per sense (part of speech +
 // definition); the other cells span them. Columns no word has data for are
 // left out, and words with a `list` get a heading row at the start of each list.
-const VocabTable = ({ words }) => {
+// `query` (optional) hides words that don't match it; the columns and each
+// word's number stay as they are for the full list.
+const VocabTable = ({ words, query = "" }) => {
   const showRoots = words.some((entry) => entry.roots.length > 0);
   const showSynonyms = words.some((entry) => entry.synonyms.length > 0);
   const showAntonyms = words.some((entry) => entry.antonyms.length > 0);
   const columnCount = 4 + [showRoots, showSynonyms, showAntonyms].filter(Boolean).length;
+  const visible = words
+    .map((entry, index) => ({ entry, index }))
+    .filter(({ entry }) => matchesVocabQuery(entry, query));
 
   return (
     <div className="vocab-table">
@@ -36,14 +42,14 @@ const VocabTable = ({ words }) => {
             {showAntonyms && <th scope="col">Antonyms</th>}
           </tr>
         </thead>
-        {words.map((entry, index) => {
+        {visible.map(({ entry, index }, visibleIndex) => {
           const senses = getSenses(entry);
           const span = senses.length;
-          const groupClass = `vocab-table__group${index % 2 === 1 ? " vocab-table__group--alt" : ""}`;
+          const groupClass = `vocab-table__group${visibleIndex % 2 === 1 ? " vocab-table__group--alt" : ""}`;
 
           return (
             <Fragment key={`${entry.list ?? ""}:${entry.word}`}>
-              {entry.list && entry.list !== words[index - 1]?.list && (
+              {entry.list && entry.list !== visible[visibleIndex - 1]?.entry.list && (
                 <tbody className="vocab-table__list-group">
                   <tr>
                     <th scope="colgroup" colSpan={columnCount} className="vocab-table__list">
