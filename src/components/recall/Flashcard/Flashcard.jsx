@@ -6,10 +6,22 @@ const Term = ({ card, small = false }) => (
   <span className={small ? "flashcard__back-word" : "flashcard__word"}>{card.term}</span>
 );
 
-// The answer for the field being tested: chips for synonyms/antonyms, text otherwise.
+// The answer for the field being tested: chips for synonyms/antonyms, a
+// numbered list for a word with several senses, text otherwise.
 const Answer = ({ card }) => {
   if (Array.isArray(card.value)) {
     return <WordChips words={card.value} variant={card.fieldKey === "antonyms" ? "antonym" : "synonym"} />;
+  }
+  if (card.parts) {
+    return (
+      <ol className="flashcard__parts">
+        {card.parts.map((part, index) => (
+          <li key={index} className="flashcard__text">
+            {part}
+          </li>
+        ))}
+      </ol>
+    );
   }
   return <p className="flashcard__text">{card.value}</p>;
 };

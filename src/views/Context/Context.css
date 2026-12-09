@@ -73,50 +73,104 @@
   color: var(--text);
 }
 
-.context__counts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+.context__lists {
+  display: inline-flex;
+  align-items: center;
   gap: 10px;
+  padding: 6px 8px 6px 14px;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.context__lists:hover {
+  border-color: var(--method-color);
+}
+
+.context__lists:focus-visible {
+  outline: 3px solid var(--method-color);
+  outline-offset: 2px;
+}
+
+.context__lists-action {
+  padding: 2px 10px;
+  font-size: 0.8rem;
+  color: var(--on-color);
+  background: var(--method-color);
+  border-radius: 999px;
+}
+
+.context__stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
 }
 
 .context__count {
-  width: 64px;
-  height: 64px;
+  min-width: 3ch;
   font-family: var(--font-heading);
-  font-size: 1.35rem;
+  font-size: 3.5rem;
   font-weight: 600;
-  color: var(--text);
-  background: var(--card-bg);
-  border: 2px solid var(--card-border);
-  border-radius: 50%;
+  line-height: 1;
+  color: var(--method-color);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.context__step {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 6px;
   cursor: pointer;
-  transition:
-    transform 0.15s ease,
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+  transition: transform 0.15s ease;
 }
 
-.context__count:hover:not(:disabled) {
-  border-color: var(--method-color);
-  background: color-mix(in srgb, var(--method-color) 12%, var(--card-bg));
-  transform: translateY(-2px);
+/* The triangle (it points right), painted in the method color through the icon mask. */
+.context__step::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--method-color);
+  mask: var(--icon) center / contain no-repeat;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  transition: background-color 0.15s ease;
 }
 
-.context__count--active,
-.context__count--active:hover:not(:disabled) {
-  color: var(--on-color);
-  background: var(--method-color);
-  border-color: var(--method-color);
+.context__step--fewer::before {
+  transform: scaleX(-1);
 }
 
-.context__count:disabled {
-  color: var(--text-muted);
-  background: var(--button-disabled-bg);
+.context__step:hover:not(:disabled)::before {
+  background-color: color-mix(in srgb, var(--method-color) 75%, var(--text));
+}
+
+.context__step--fewer:hover:not(:disabled) {
+  transform: translateX(-3px);
+}
+
+.context__step--more:hover:not(:disabled) {
+  transform: translateX(3px);
+}
+
+.context__step:disabled {
   cursor: not-allowed;
 }
 
-.context__count:focus-visible {
+.context__step:disabled::before {
+  background-color: color-mix(in srgb, var(--text-muted) 35%, transparent);
+}
+
+.context__step:focus-visible {
   outline: 3px solid var(--method-color);
   outline-offset: 2px;
 }
@@ -194,7 +248,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .context__count,
+  .context__step,
+  .context__lists,
   .context__start,
   .context__progress-fill {
     transition: none;

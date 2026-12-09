@@ -74,10 +74,30 @@ const buildOptions = (answer, candidates, excluded = []) => {
   return distractors.length > 0 ? shuffle([answer, ...distractors]) : null;
 };
 
-const wordInfo = (entry) =>
-  entry.definition ? `${entry.word}${entry.partOfSpeech ? ` (${entry.partOfSpeech})` : ""}: ${entry.definition}` : "";
+// A word's meanings as { partOfSpeech, definition }: its `senses` (combined
+// sets) or one sense built from its own part of speech and definition.
+const sensesOf = (entry) =>
+  entry.senses?.length > 0 ? entry.senses : [{ partOfSpeech: entry.partOfSpeech, definition: entry.definition }];
 
-const correctSentences = (slug, entry) => getContextSentences(slug, entry.word)?.correct ?? [];
+const wordInfo = (entry) => {
+  const senses = sensesOf(entry).filter((sense) => sense.definition);
+  if (senses.length === 0) return "";
+  if (senses.length === 1) {
+    const [{ partOfSpeech, definition }] = senses;
+    return `${entry.word}${partOfSpeech ? ` (${partOfSpeech})` : ""}: ${definition}`;
+  }
+  const meanings = senses.map(
+    ({ partOfSpeech, definition }, index) => `${index + 1}. ${partOfSpeech ? `(${partOfSpeech}) ` : ""}${definition}`,
+  );
+  return `${entry.word}: ${meanings.join("; ")}`;
+};
+
+// The word's correct sentences as { text, sense }, where `sense` is the index
+// of the sense the sentence uses, or null when it isn't marked.
+const correctSentences = (slug, entry) =>
+  (getContextSentences(slug, entry.word)?.correct ?? []).map((item) =>
+    typeof item === "string" ? { text: item, sense: null } : { text: item.text, sense: item.sense - 1 },
+  );
 
 // Every root of the set, merged across words by name. Roots with a meaning
 // ("fore- = before") and "from <word>" roots without one are kept apart.
@@ -116,20 +136,26 @@ const usageQuestions = (words, slug) =>
       info: wordInfo(entry),
     });
     return [
-      ...(sentences.correct ?? []).map((text, index) => make(text, true, index)),
+      ...correctSentences(slug, entry).map(({ text }, index) => make(text, true, index)),
       ...(sentences.incorrect ?? []).map((text, index) => make(text, false, index)),
     ];
   });
 
 // 2. Which word belongs in the blank? Four word options, preferably of the
-// same part of speech so the grammar doesn't give the answer away.
+// same part of speech so the grammar doesn't give the answer away. The part of
+// speech is the one of the sense the sentence uses, if it is marked.
+const partsOfSpeech = (entry) => sensesOf(entry).map((sense) => sense.partOfSpeech);
+
 const blankQuestions = (words, slug) =>
   words.flatMap((entry) => {
     const others = words.filter((other) => other !== entry);
-    return correctSentences(slug, entry).flatMap((text, index) => {
+    return correctSentences(slug, entry).flatMap(({ text, sense }, index) => {
       const answer = entry.word.toLowerCase();
-      const samePart = shuffle(others.filter((other) => other.partOfSpeech === entry.partOfSpeech));
-      const otherPart = shuffle(others.filter((other) => other.partOfSpeech !== entry.partOfSpeech));
+      const usedSense = sense === null ? null : sensesOf(entry)[sense];
+      const wanted = usedSense ? [usedSense.partOfSpeech] : partsOfSpeech(entry);
+      const sharesPart = (other) => partsOfSpeech(other).some((part) => wanted.includes(part));
+      const samePart = shuffle(others.filter(sharesPart));
+      const otherPart = shuffle(others.filter((other) => !sharesPart(other)));
       const options = buildOptions(
         answer,
         [...samePart, ...otherPart].map((other) => other.word.toLowerCase()),
@@ -213,7 +239,7 @@ const synonymQuestions = (words, slug) => {
   const inContext = words.flatMap((entry) => {
     const available = kinds.filter(({ key }) => entry[key].length > 0);
     if (available.length === 0) return [];
-    return correctSentences(slug, entry).flatMap((text, index) => {
+    return correctSentences(slug, entry).flatMap(({ text }, index) => {
       const { key, label, inSentence } = available[index % available.length];
       const values = entry[key];
       const answer = values[Math.floor(index / available.length) % values.length];
@@ -297,7 +323,7 @@ const rootQuestions = (words, slug) => {
     );
 
     root.sources.forEach((entry) => {
-      correctSentences(slug, entry).forEach((text, index) => {
+      correctSentences(slug, entry).forEach(({ text }, index) => {
         add(
           {
             id: `root:${root.name}:${entry.word}:sentence-meaning:${index}`,
@@ -368,12 +394,18 @@ const rootQuestions = (words, slug) => {
 
 // 5. Definitions: word → definition (pick only, definitions are too long to
 // type), definition → word (pick or type), and what the highlighted word
-// means in a sentence (pick only).
+// means in a sentence (pick only). A word with several senses gets the first
+// two for each sense; its other senses are never wrong options there. In a
+// sentence they are offered first, since only the context tells them apart,
+// so its sentences must say which sense they use.
 const definitionQuestions = (words, slug) => {
-  const withDefinition = words.filter((entry) => entry.definition);
+  const definitionsOf = (entry) => sensesOf(entry).map((sense) => sense.definition).filter(Boolean);
+  const withDefinition = words.filter((entry) => definitionsOf(entry).length > 0);
   return withDefinition.flatMap((entry) => {
-    const otherDefinitions = () =>
-      shuffle(withDefinition.filter((other) => other !== entry)).map((other) => other.definition);
+    const others = withDefinition.filter((other) => other !== entry);
+    const otherDefinitions = () => shuffle(others.flatMap(definitionsOf));
+    const definitions = definitionsOf(entry);
+    const several = definitions.length > 1;
     const questions = [];
     const add = (question, options) => {
       if (options) {
@@ -381,39 +413,44 @@ const definitionQuestions = (words, slug) => {
       }
     };
 
-    add(
-      {
-        id: `definition:${entry.word}:definition`,
-        prompt: "What is the definition of this word?",
-        subject: { kind: "term", label: "Word", text: entry.word },
-        answer: entry.definition,
-        typeable: false,
-      },
-      buildOptions(entry.definition, otherDefinitions()),
-    );
-    add(
-      {
-        id: `definition:${entry.word}:word`,
-        prompt: "Which word has this definition?",
-        subject: { kind: "term", label: "Definition", text: entry.definition },
-        answer: entry.word,
-        typeable: true,
-      },
-      buildOptions(
-        entry.word,
-        shuffle(withDefinition.filter((other) => other !== entry)).map((other) => other.word),
-      ),
-    );
-    correctSentences(slug, entry).forEach((text, index) => {
+    definitions.forEach((definition, index) => {
+      const suffix = several ? `:${index + 1}` : "";
+      add(
+        {
+          id: `definition:${entry.word}:definition${suffix}`,
+          prompt: several ? "What is one definition of this word?" : "What is the definition of this word?",
+          subject: { kind: "term", label: "Word", text: entry.word },
+          answer: definition,
+          typeable: false,
+        },
+        buildOptions(definition, otherDefinitions(), definitions),
+      );
+      add(
+        {
+          id: `definition:${entry.word}:word${suffix}`,
+          prompt: "Which word has this definition?",
+          subject: { kind: "term", label: "Definition", text: definition },
+          answer: entry.word,
+          typeable: true,
+        },
+        buildOptions(entry.word, shuffle(others).map((other) => other.word)),
+      );
+    });
+
+    const senses = sensesOf(entry);
+    correctSentences(slug, entry).forEach(({ text, sense }, index) => {
+      const answer = several ? senses[sense]?.definition : definitions[0];
+      if (!answer) return;
+      const otherSenses = definitions.filter((definition) => definition !== answer);
       add(
         {
           id: `definition:${entry.word}:sentence:${index}`,
           prompt: "What does the highlighted word mean in this sentence?",
           subject: { kind: "sentence", text },
-          answer: entry.definition,
+          answer,
           typeable: false,
         },
-        buildOptions(entry.definition, otherDefinitions()),
+        buildOptions(answer, [...otherSenses, ...otherDefinitions()]),
       );
     });
     return questions;

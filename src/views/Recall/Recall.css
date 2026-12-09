@@ -91,6 +91,38 @@
   outline-offset: 2px;
 }
 
+.recall__lists {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 14px;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.recall__lists:hover {
+  border-color: var(--method-color);
+}
+
+.recall__lists:focus-visible {
+  outline: 3px solid var(--method-color);
+  outline-offset: 2px;
+}
+
+.recall__lists-action {
+  padding: 2px 10px;
+  font-size: 0.8rem;
+  color: var(--on-color);
+  background: var(--method-color);
+  border-radius: 999px;
+}
+
 .recall__hint {
   margin: 0;
   font-size: 0.85rem;
@@ -177,6 +209,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .recall__field,
+  .recall__lists,
   .recall__rate {
     transition: none;
   }

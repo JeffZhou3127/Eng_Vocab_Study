@@ -1,0 +1,105 @@
+.column-menu {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  translate: 0 -50%;
+  /* Undo the header cell's text styles inside the panel. */
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+}
+
+.column-menu__button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.column-menu__button:hover,
+.column-menu__button--open {
+  color: var(--text);
+  background: color-mix(in srgb, var(--table-color, var(--accent)) 18%, transparent);
+}
+
+.column-menu__button:focus-visible {
+  outline: 2px solid var(--table-color, var(--accent));
+  outline-offset: 1px;
+}
+
+.column-menu__icon {
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  mask: url("../../../assets/icons/dots.svg") center / contain no-repeat;
+}
+
+/* Opens below the button, lined up with its right edge, over the rows. */
+.column-menu__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 3;
+  min-width: 200px;
+  padding: 12px 8px 8px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-raised);
+}
+
+.column-menu__title {
+  margin: 0 8px 6px;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.column-menu__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.column-menu__option {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 8px;
+  font-weight: 600;
+  color: var(--text);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.column-menu__option:hover {
+  background: color-mix(in srgb, var(--table-color, var(--accent)) 10%, transparent);
+}
+
+.column-menu__option--locked {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.column-menu__option--locked:hover {
+  background: none;
+}
+
+.column-menu__checkbox {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--table-color, var(--accent));
+  cursor: inherit;
+}
