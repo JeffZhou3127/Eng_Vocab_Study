@@ -46,3 +46,46 @@
   border: 1px dashed var(--card-border);
   border-radius: 14px;
 }
+
+/* Sets with lists: the search sits on its own row, and the list toggles in a
+   sticky column right of the table, starting level with its top. */
+.learn__body--lists {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  align-items: start;
+  column-gap: 24px;
+}
+
+.learn__body--lists .learn__search {
+  grid-area: 1 / 1;
+}
+
+.learn__body--lists .learn__main {
+  grid-area: 2 / 1;
+  min-width: 0;
+}
+
+.learn__sidebar {
+  grid-area: 2 / 2;
+  position: sticky;
+  top: 16px;
+}
+
+@media (max-width: 900px) {
+  .learn__body--lists {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Above the table, though it comes after it in the markup. */
+  .learn__body--lists .learn__search,
+  .learn__body--lists .learn__main,
+  .learn__sidebar {
+    grid-area: auto;
+  }
+
+  .learn__sidebar {
+    position: static;
+    order: -1;
+    margin-bottom: 18px;
+  }
+}

@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 import WordChips from "../WordChips/WordChips.jsx";
-import { matchesVocabQuery } from "../../../utils/vocabSearch.js";
 import "./VocabTable.css";
 
 const Empty = () => (
@@ -17,16 +16,16 @@ const getSenses = (entry) =>
 // Each word is its own <tbody>, with one row per sense (part of speech +
 // definition); the other cells span them. Columns no word has data for are
 // left out, and words with a `list` get a heading row at the start of each list.
-// `query` (optional) hides words that don't match it; the columns and each
+// `filter` (optional) hides words it returns false for; the columns and each
 // word's number stay as they are for the full list.
-const VocabTable = ({ words, query = "" }) => {
+const VocabTable = ({ words, filter = () => true }) => {
   const showRoots = words.some((entry) => entry.roots.length > 0);
   const showSynonyms = words.some((entry) => entry.synonyms.length > 0);
   const showAntonyms = words.some((entry) => entry.antonyms.length > 0);
   const columnCount = 4 + [showRoots, showSynonyms, showAntonyms].filter(Boolean).length;
   const visible = words
     .map((entry, index) => ({ entry, index }))
-    .filter(({ entry }) => matchesVocabQuery(entry, query));
+    .filter(({ entry }) => filter(entry));
 
   return (
     <div className="vocab-table">

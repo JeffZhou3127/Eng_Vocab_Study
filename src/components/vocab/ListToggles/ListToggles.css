@@ -1,0 +1,141 @@
+.list-toggles {
+  --toggle-color: var(--set-color, var(--accent));
+  padding: 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-top: 10px solid var(--toggle-color);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.list-toggles__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.list-toggles__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.list-toggles__all {
+  padding: 4px 12px;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.list-toggles__all:hover {
+  border-color: var(--toggle-color);
+}
+
+.list-toggles__all:focus-visible {
+  outline: 3px solid var(--toggle-color);
+  outline-offset: 2px;
+}
+
+.list-toggles__lists {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.list-toggles__list {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  text-align: left;
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.list-toggles__list:hover {
+  border-color: var(--toggle-color);
+}
+
+.list-toggles__list--selected {
+  color: var(--text);
+  background: color-mix(in srgb, var(--toggle-color) 12%, var(--card-bg));
+  border-color: var(--toggle-color);
+}
+
+.list-toggles__list:focus-visible {
+  outline: 3px solid var(--toggle-color);
+  outline-offset: 2px;
+}
+
+.list-toggles__check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--card-border);
+  border-radius: 6px;
+}
+
+.list-toggles__list--selected .list-toggles__check {
+  background: var(--toggle-color);
+  border-color: var(--toggle-color);
+}
+
+.list-toggles__list--selected .list-toggles__check::after {
+  content: "";
+  width: 4px;
+  height: 9px;
+  margin-top: -2px;
+  border: solid var(--on-color);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.list-toggles__name {
+  flex: 1;
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+.list-toggles__count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* On narrow screens the panel sits above the table, with the lists wrapping. */
+@media (max-width: 900px) {
+  .list-toggles__lists {
+    flex-flow: row wrap;
+  }
+
+  .list-toggles__list {
+    flex: 1 1 160px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list-toggles__list {
+    transition: none;
+  }
+}
