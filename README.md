@@ -6,10 +6,10 @@ A free study app for vocab lists and other study sets. No ads, nothing behind a 
 
 Each study set can be reviewed four ways:
 
-- **Learn**: browse every word in a table with its part of speech, definition, roots, synonyms and antonyms.
-- **Recall**: flashcards. Choose what to be tested on (definition, roots, synonyms and so on), flip each card, and rate yourself: Don't remember, Close or Remembered. Cards you miss come back later in the deck, and a results ring shows how you did at the end.
-- **Context**: a quiz of 5 to 25 questions mixing five types: is the word used correctly in a sentence, fill in the blank, synonyms and antonyms, roots and definitions. Some questions are multiple choice and some are typed. Typed answers that are close count as "close" rather than wrong.
-- **Exam**: a full practice test in sections: matching definitions and parts of speech, roots, synonyms and antonyms, and a fill-in-the-blank story. Submit it to get a score and a letter grade, with every wrong answer marked and corrected.
+- **Learn**: browse every word in a table with its part of speech and definition, plus roots, synonyms and antonyms when the set has them. A search box filters the table as you type, and the ⋮ menu hides or shows columns. Sets made of several lists also get a panel to show or hide each list.
+- **Recall**: flashcards. Choose what to be tested on (definition, roots, synonyms and so on), flip each card, and rate yourself: Don't remember, Close or Remembered. Cards you miss come back later in the deck, and a results ring shows how you did at the end. Sets made of several lists first ask which lists to study, and the results break down each list, marking the weakest one to practice next.
+- **Context**: a quiz of 5 to 25 questions mixing five types: is the word used correctly in a sentence, fill in the blank, synonyms and antonyms, roots and definitions. Some questions are multiple choice and some are typed. Typed answers that are close count as "close" rather than wrong. Sets made of several lists first ask which lists to study.
+- **Exam**: a full practice test in sections: matching definitions and parts of speech, roots, synonyms and antonyms, and a fill-in-the-blank story. Sections a set has no data for are left out. Submit it to get a score and a letter grade, with every wrong answer marked and corrected.
 
 ## Getting started
 
@@ -46,7 +46,18 @@ Facetious,adjective,"joking or jesting, often inappropriately",,"kidding, tongue
 
 Note that this is an example format, and may or may not be applicable to other formats.
 
-To show the set on the homepage, add an entry for it in `src/data/studySets.js` with that slug, a title, a description and an author. Set `disabled: true` to show it grayed out as "coming soon".
+A set that combines several lists goes in `src/assets/studySets/allVocab/` instead, with only `Word,Part of Speech,Definition`:
+
+```csv
+Word,Part of Speech,Definition
+Vocabulary List 1,,
+Degenerate,1. verb; 2. noun,1. To become worse; 2. Somebody immoral
+```
+
+- A divider row such as `Vocabulary List 1,,` starts a new list.
+- For a word with several meanings, number both cells the same way (`1. ...; 2. ...`).
+
+To show the set on the homepage, add an entry for it in `src/data/studySets.js` with that slug, a title, a description and an author. Set `disabled: true` to show it grayed out and unclickable.
 
 Some features need extra content written for each set:
 

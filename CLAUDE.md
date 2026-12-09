@@ -22,7 +22,7 @@ All routes use query params. `/?set=<slug>&method=<method>` opens the review-met
   - A "Test on" picker chooses the field from [src/data/recallFields.js](src/data/recallFields.js) (default `definition`). It only offers fields some word has (`availableRecallFields`), so Vocab Lists 1-6 gets Part of speech and Definition only. Space or a click flips the card.
   - A set whose words come from more than one `list` first opens `ListPicker` (in `common/`), a popup with every list selected. The user toggles lists and presses Continue; closing it goes back to the study sets. The toolbar's "Change" button reopens it, and confirming restarts every field on the picked lists.
   - A word with several `senses` shows its answer as a numbered list (`parts` on the card).
-  - For such sets, `RecallResults` also lists each studied list under the ring, weakest first (lowest share remembered), with a rating bar and counts. The weakest list is marked "Practice next" unless all its cards were remembered.
+  - For such sets, `RecallResults` also lists each studied list under the ring, weakest first (lowest share remembered), with a rating bar and counts. The weakest list (or lists, if tied) is marked "Practice next" unless all its cards were remembered.
   - `buildDeck` in [src/utils/recallDeck.js](src/utils/recallDeck.js):
     - always shuffles the deck and skips words with no answer for the field;
     - reverses about half the cards on reversible fields;
@@ -30,7 +30,7 @@ All routes use query params. `/?set=<slug>&method=<method>` opens the review-met
   - Ratings come from [src/data/recallRatings.js](src/data/recallRatings.js): Don't remember (←), Close and Remembered (→), colored by the `--rating-*` variables. They're disabled until the card is flipped.
   - `requeueCard` puts Don't remember and Close cards back at a random later spot. Results count only each card's first rating.
   - Each "Test on" field keeps its own session while the page is open. Practice Again restarts only the current field.
-- **Context** (`/context`): a quiz of a chosen length (from [src/data/contextQuiz.js](src/data/contextQuiz.js)). The length is picked with a stepper: the number in the middle, with arrows that step through the lengths by 5. An arrow is disabled when the next length is past 5 or beyond what the set can fill.
+- **Context** (`/context`): a quiz of a chosen length (from [src/data/contextQuiz.js](src/data/contextQuiz.js)). The length is picked with a stepper: the number in the middle, with arrows that step through the lengths by 5. An arrow is disabled when there is no shorter (or longer) length the set can fill. 5 is always allowed; a set with fewer questions uses them all.
   - A set with more than one `list` first opens the same `ListPicker` as Recall; closing it before picking goes back to the study sets. The questions use only the picked lists' words, and the setup card's "Change" button reopens the picker.
   - `buildQuestionPools` / `buildQuiz` in [src/utils/contextQuiz.js](src/utils/contextQuiz.js) use five question types: usage (Yes/No), fill in the blank, synonym/antonym, roots and definitions. Each type aims for ~100+ distinct questions per set.
   - `buildQuiz` rotates through the types and prefers words not asked yet. Typeable questions are typed about half the time.
@@ -51,11 +51,12 @@ All routes use query params. `/?set=<slug>&method=<method>` opens the review-met
      - A set has about 25 stories, and each story uses every vocab word exactly once in `[brackets]`.
      - A derived form is written `[foreordained|foreordain]`: the form, then the CSV spelling.
      - The answer for each blank is the form the story uses, and the word bank is that story's forms. A set without stories has no Story section.
+  - Vocab Lists 1-6 gets only the Matching section. Matching uses the raw `partOfSpeech` cell, so a multi-sense word's answer is e.g. `1. verb; 2. noun`.
   - Grading:
     - `ExamForm` holds the answers. `Exam` keys `ExamForm` on an attempt counter, so "Take a new exam" remounts it with fresh questions.
     - Enter doesn't submit the form.
     - `gradeExam` in [src/utils/examGrade.js](src/utils/examGrade.js) gives every question 1 point, except part of speech, which is 0.5 (`POINTS`). Blank answers are wrong.
-    - `gradeScale` turns the percentage into a letter grade (A+ ≥97 … D- ≥60, else F).
+    - `letterGrade` maps the percentage through `gradeScale` (in `exam.js`) to a letter grade (A+ ≥97 … D- ≥60, else F).
     - After submitting, fields are marked right or wrong (`ExamMark`), and `ExamResults` shows the grade.
 
 The template stylesheets ([src/App.css](src/App.css), [src/index.css](src/index.css)) are disposable.
