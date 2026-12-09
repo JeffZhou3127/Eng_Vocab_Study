@@ -1,10 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { indVocabSets } from "../assets/studySets/indVocab/parseVocabCsv.js";
+import { allVocabSets } from "../assets/studySets/allVocab/parseAllVocabCsv.js";
 
 const vocabSlice = createSlice({
   name: "vocab",
   initialState: {
-    sets: indVocabSets,
+    sets: { ...indVocabSets, ...allVocabSets },
   },
   reducers: {},
 });

@@ -34,20 +34,43 @@
 .vocab-table__table tbody th {
   padding: 14px 16px;
   vertical-align: top;
+}
+
+/* Each word is a <tbody>: striped, highlighted and divided as one block. */
+.vocab-table__group {
   border-bottom: 1px solid var(--card-rule);
 }
 
-.vocab-table__row:last-child td,
-.vocab-table__row:last-child th {
+.vocab-table__group:last-child {
   border-bottom: none;
 }
 
-.vocab-table__row:nth-child(even) {
+.vocab-table__group--alt {
   background: color-mix(in srgb, var(--table-color) 4%, transparent);
 }
 
-.vocab-table__row:hover {
+.vocab-table__group:hover {
   background: color-mix(in srgb, var(--table-color) 10%, transparent);
+}
+
+/* Later senses of the same word: a lighter rule above their own cells. */
+.vocab-table__row + .vocab-table__row td {
+  border-top: 1px dashed var(--card-rule);
+}
+
+.vocab-table__table .vocab-table__list {
+  padding: 10px 16px;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  background: color-mix(in srgb, var(--table-color) 10%, var(--card-bg));
+  border-top: 2px solid color-mix(in srgb, var(--table-color) 45%, transparent);
+  border-bottom: 1px solid var(--card-rule);
+}
+
+.vocab-table__list-group:first-of-type .vocab-table__list {
+  border-top: none;
 }
 
 .vocab-table__number {
@@ -70,9 +93,13 @@
   color: var(--text);
 }
 
+.vocab-table__pos-cell {
+  width: 1%;
+  white-space: nowrap;
+}
+
 .vocab-table__pos {
   display: inline-block;
-  margin-top: 4px;
   padding: 0 8px;
   font-size: 0.75rem;
   font-style: italic;

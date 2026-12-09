@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Metadata lives in [src/data/studySets.js](src/data/studySets.js) (`id`, `slug`, `title`, `description`, `author`, optional `disabled`). `slug` is both the CSV file name and the set's key in Redux.
 - `Homepage` renders a `StudySetCards` card per set. A `disabled` card is grayed out, can't be clicked or focused, and `?set=` for it doesn't open the popup. No set is disabled right now.
-- "Vocab Lists 1-6" (`Vocab_Lists_1-6`) matches [allVocab/Vocab_Lists_1-6.csv](src/assets/studySets/allVocab/Vocab_Lists_1-6.csv), but nothing loads `allVocab/` yet, so the set has no words.
+- "Vocab Lists 1-6" (`Vocab_Lists_1-6`) matches [allVocab/Vocab_Lists_1-6.csv](src/assets/studySets/allVocab/Vocab_Lists_1-6.csv). It has definitions only (no roots, synonyms, antonyms, sentences or stories).
 
 ### Routes
 
@@ -71,7 +71,11 @@ No test runner is set up. If tests are needed, use Vitest (not installed).
 - `src/assets/studySets/indVocab/`: one UTF-8 CSV per set, with the header `Word,Part of Speech,Definition,Root / Prefix / Suffix / Etymology,Synonyms,Antonyms`.
   - [parseVocabCsv.js](src/assets/studySets/indVocab/parseVocabCsv.js) globs every `.csv` here, so a new CSV adds a set automatically. Each row becomes `{ word, partOfSpeech, definition, roots[], synonyms[], antonyms[] }`.
   - Synonyms and antonyms are split on commas, and roots on semicolons (`gyne- = woman; -cracy = rule`). The other columns are never split.
-- `src/assets/studySets/allVocab/`: combined sets that span several lists. Their CSVs have only `Word,Part of Speech,Definition`, with divider rows such as `Vocabulary List 1,,`. They aren't loaded yet.
+- `src/assets/studySets/allVocab/`: combined sets that span several lists. Their CSVs have only `Word,Part of Speech,Definition`, with divider rows such as `Vocabulary List 1,,`.
+  - [parseAllVocabCsv.js](src/assets/studySets/allVocab/parseAllVocabCsv.js) globs every `.csv` here, reusing `parseCsv`. Each row becomes the same shape as above (empty `roots`, `synonyms`, `antonyms`) plus `list`, the name of the divider it falls under, and `senses`.
+  - A word with several meanings numbers both cells (`1. verb; 2. noun` / `1. To become worse; 2. Somebody immoral`). `senses` pairs them up as `[{ partOfSpeech, definition }]`. Only cells starting with `1.` are split, so a plain `;` in a definition is kept. `partOfSpeech` and `definition` keep the raw cell for the other views.
+  - `vocabSlice` merges these sets with the `indVocab/` ones.
+- `VocabTable` has a Part of speech column next to Word. Each word is its own `<tbody>` with one row per sense (its `senses`, or one row built from `partOfSpeech` / `definition`), and the other cells span those rows. It leaves out the Roots, Synonyms and Antonyms columns when no word has them, and adds a heading row whenever `list` changes.
 
 ## Styling
 
