@@ -84,6 +84,7 @@ No test runner is set up. If tests are needed, use Vitest (not installed).
   - A word with several meanings numbers both cells (`1. verb; 2. noun` / `1. To become worse; 2. Somebody immoral`). `senses` pairs them up as `[{ partOfSpeech, definition }]`. Only cells starting with `1.` are split, so a plain `;` in a definition is kept. `partOfSpeech` and `definition` keep the raw cell for the other views.
   - `vocabSlice` merges these sets with the `indVocab/` ones.
 - `VocabTable` has a Part of speech column next to Word. Each word is its own `<tbody>` with one row per sense (its `senses`, or one row built from `partOfSpeech` / `definition`), and the other cells span those rows. It leaves out the Roots, Synonyms and Antonyms columns when no word has them, and adds a heading row whenever `list` changes.
+  - A ⋮ button at the right end of the header opens `ColumnMenu` (in `vocab/`), a panel of checkboxes that hide or show each column except # and Word. The choice lives in `VocabTable` state and resets when the page reloads. The panel sits inside the last header cell, so it sticks with the header and overlaps the rows. With Definition hidden, an empty `vocab-table__filler` column at the end takes the spare width (and holds the ⋮), so the shown columns stay next to Word.
   - While scrolling, `.vocab-table__cover` sticks to the top of the page. It's 16px of page background (level with the Learn view's list panel) over the accent bar, so rows vanish under it. The header row sticks just below it (`top: 26px`).
     - The cover repeats the page grid (`--page-grid`) with `background-attachment: fixed`, and the body's background is fixed too so the two line up.
     - Sticking only works because `.vocab-table__frame` uses `overflow-x: clip`, which isn't a scroll container. A container query switches it to `overflow-x: auto` only when the 900px-wide table doesn't fit, and then nothing sticks.
@@ -96,7 +97,7 @@ No test runner is set up. If tests are needed, use Vitest (not installed).
 - Class names follow BEM, prefixed with the component or view name (e.g. `study-set-card__title`).
 - Colored elements read a custom property set through inline `style`:
   - `--set-color` comes from `getSetColor(id)` in [src/utils/setColor.js](src/utils/setColor.js) (`--set-color-0`…`9`).
-  - `--method-color` uses `--method-learn`/`-recall`/`-context`/`-exam`.
+  - `--method-color` uses `--method-learn`/`-recall`/`-context`/`-exam`. Each mode's accents use it, Learn's `vocab/` components included (`--set-color` is their fallback).
   - Tints use `color-mix()`, and text on colored fills uses `--on-color`.
 - Icons are single-color SVGs in `src/assets/icons/`, imported as URLs and painted with a CSS `mask` plus `background-color` (see `ReviewMethodCard`).
 - Popups are a native `<dialog>` opened with `showModal()`, with `::backdrop` using `--overlay` and a blur (see `ReviewMethodModal`).

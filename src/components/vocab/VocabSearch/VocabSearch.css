@@ -1,5 +1,5 @@
 .vocab-search {
-  --search-color: var(--set-color, var(--accent));
+  --search-color: var(--method-color, var(--set-color, var(--accent)));
   display: flex;
   flex-wrap: wrap;
   align-items: center;

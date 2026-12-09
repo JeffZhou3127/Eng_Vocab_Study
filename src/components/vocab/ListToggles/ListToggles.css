@@ -1,5 +1,5 @@
 .list-toggles {
-  --toggle-color: var(--set-color, var(--accent));
+  --toggle-color: var(--method-color, var(--set-color, var(--accent)));
   padding: 16px;
   background: var(--card-bg);
   border: 1px solid var(--card-border);

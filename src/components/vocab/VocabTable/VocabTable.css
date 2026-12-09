@@ -1,5 +1,5 @@
 .vocab-table {
-  --table-color: var(--set-color, var(--accent));
+  --table-color: var(--method-color, var(--set-color, var(--accent)));
   container-type: inline-size;
 }
 
@@ -62,7 +62,8 @@
   text-align: left;
 }
 
-.vocab-table__table thead th {
+.vocab-table__table thead th,
+.vocab-table__table thead td {
   /* Just below the sticky cover (16px gap + 10px accent bar). */
   position: sticky;
   top: 26px;
@@ -78,6 +79,11 @@
   /* A shadow, not a border: collapsed borders stay behind when the row sticks. */
   box-shadow: inset 0 -2px color-mix(in srgb, var(--table-color) 45%, var(--card-bg));
   white-space: nowrap;
+}
+
+/* Room for the ⋮ column menu at the header's right end. */
+.vocab-table__table thead .vocab-table__last-head {
+  padding-right: 52px;
 }
 
 .vocab-table__table td,
@@ -164,7 +170,7 @@
 }
 
 .vocab-table__roots-cell {
-  min-width: 140px;
+  min-width: 180px;
   font-style: italic;
   color: var(--text-muted);
 }
@@ -177,6 +183,16 @@
 
 .vocab-table__roots li + li {
   margin-top: 4px;
+}
+
+.vocab-table__chips-cell {
+  min-width: 200px;
+}
+
+/* Takes all spare width when Definition is hidden. The other columns then
+   shrink to fit, so the min-widths above keep them from getting cramped. */
+.vocab-table__filler {
+  width: 100%;
 }
 
 .vocab-table__empty {

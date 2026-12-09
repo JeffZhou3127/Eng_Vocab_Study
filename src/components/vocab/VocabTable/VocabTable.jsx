@@ -1,4 +1,5 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
+import ColumnMenu from "../ColumnMenu/ColumnMenu.jsx";
 import WordChips from "../WordChips/WordChips.jsx";
 import "./VocabTable.css";
 
@@ -17,15 +18,38 @@ const getSenses = (entry) =>
 // definition); the other cells span them. Columns no word has data for are
 // left out, and words with a `list` get a heading row at the start of each list.
 // `filter` (optional) hides words it returns false for; the columns and each
-// word's number stay as they are for the full list.
+// word's number stay as they are for the full list. The ⋮ menu at the right of
+// the header hides or shows columns (all but # and Word).
 const VocabTable = ({ words, filter = () => true }) => {
-  const showRoots = words.some((entry) => entry.roots.length > 0);
-  const showSynonyms = words.some((entry) => entry.synonyms.length > 0);
-  const showAntonyms = words.some((entry) => entry.antonyms.length > 0);
-  const columnCount = 4 + [showRoots, showSynonyms, showAntonyms].filter(Boolean).length;
+  const [hidden, setHidden] = useState(() => new Set());
+  const columns = [
+    { key: "number", label: "#", menuLabel: "Number", className: "vocab-table__number", locked: true },
+    { key: "word", label: "Word", locked: true },
+    { key: "pos", label: "Part of speech" },
+    { key: "definition", label: "Definition" },
+    { key: "roots", label: "Root / Etymology", available: words.some((entry) => entry.roots.length > 0) },
+    { key: "synonyms", label: "Synonyms", available: words.some((entry) => entry.synonyms.length > 0) },
+    { key: "antonyms", label: "Antonyms", available: words.some((entry) => entry.antonyms.length > 0) },
+  ].filter((column) => column.available !== false);
+  const shownColumns = columns.filter((column) => column.locked || !hidden.has(column.key));
+  const show = Object.fromEntries(columns.map((column) => [column.key, shownColumns.includes(column)]));
+  // Without Definition (the column that soaks up spare width), an empty column
+  // at the end does, so the shown columns stay packed next to Word.
+  const filler = !show.definition;
+  const columnCount = shownColumns.length + (filler ? 1 : 0);
+  const menuColumns =columns.map(({ key, label, menuLabel, locked }) => ({ key, label: menuLabel ?? label, locked }));
   const visible = words
     .map((entry, index) => ({ entry, index }))
     .filter(({ entry }) => filter(entry));
+
+  const toggleColumn = (key) => {
+    setHidden((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
 
   return (
     <div className="vocab-table">
@@ -34,17 +58,27 @@ const VocabTable = ({ words, filter = () => true }) => {
         <table className="vocab-table__table">
           <thead>
             <tr>
-              <th scope="col" className="vocab-table__number">#</th>
-              <th scope="col">Word</th>
-              <th scope="col">Part of speech</th>
-              <th scope="col">Definition</th>
-              {showRoots && <th scope="col">Root / Etymology</th>}
-              {showSynonyms && <th scope="col">Synonyms</th>}
-              {showAntonyms && <th scope="col">Antonyms</th>}
+              {shownColumns.map((column, columnIndex) => {
+                const last = !filler && columnIndex === shownColumns.length - 1;
+                const classes = [column.className, last && "vocab-table__last-head"].filter(Boolean).join(" ");
+
+                return (
+                  <th key={column.key} scope="col" className={classes || undefined}>
+                    {column.label}
+                    {last && <ColumnMenu columns={menuColumns} hidden={hidden} onToggle={toggleColumn} />}
+                  </th>
+                );
+              })}
+              {filler && (
+                <td className="vocab-table__filler vocab-table__last-head">
+                  <ColumnMenu columns={menuColumns} hidden={hidden} onToggle={toggleColumn} />
+                </td>
+              )}
             </tr>
           </thead>
           {visible.map(({ entry, index }, visibleIndex) => {
-            const senses = getSenses(entry);
+            // With neither sense column shown, one row per word is enough.
+            const senses = show.pos || show.definition ? getSenses(entry) : getSenses(entry).slice(0, 1);
             const span = senses.length;
             const groupClass = `vocab-table__group${visibleIndex % 2 === 1 ? " vocab-table__group--alt" : ""}`;
 
@@ -64,19 +98,23 @@ const VocabTable = ({ words, filter = () => true }) => {
                     <tr key={senseIndex} className="vocab-table__row">
                       {senseIndex === 0 && (
                         <>
-                          <td rowSpan={span} className="vocab-table__number">{index + 1}</td>
+                          {show.number && (
+                            <td rowSpan={span} className="vocab-table__number">{index + 1}</td>
+                          )}
                           <th scope="rowgroup" rowSpan={span} className="vocab-table__word-cell">
                             <span className="vocab-table__word">{entry.word}</span>
                           </th>
                         </>
                       )}
-                      <td className="vocab-table__pos-cell">
-                        {sense.partOfSpeech ? <span className="vocab-table__pos">{sense.partOfSpeech}</span> : <Empty />}
-                      </td>
-                      <td className="vocab-table__definition">{sense.definition || <Empty />}</td>
+                      {show.pos && (
+                        <td className="vocab-table__pos-cell">
+                          {sense.partOfSpeech ? <span className="vocab-table__pos">{sense.partOfSpeech}</span> : <Empty />}
+                        </td>
+                      )}
+                      {show.definition && <td className="vocab-table__definition">{sense.definition || <Empty />}</td>}
                       {senseIndex === 0 && (
                         <>
-                          {showRoots && (
+                          {show.roots && (
                             <td rowSpan={span} className="vocab-table__roots-cell">
                               {entry.roots.length > 0 ? (
                                 <ul className="vocab-table__roots">
@@ -89,8 +127,8 @@ const VocabTable = ({ words, filter = () => true }) => {
                               )}
                             </td>
                           )}
-                          {showSynonyms && (
-                            <td rowSpan={span}>
+                          {show.synonyms && (
+                            <td rowSpan={span} className="vocab-table__chips-cell">
                               {entry.synonyms.length > 0 ? (
                                 <WordChips words={entry.synonyms} variant="synonym" />
                               ) : (
@@ -98,8 +136,8 @@ const VocabTable = ({ words, filter = () => true }) => {
                               )}
                             </td>
                           )}
-                          {showAntonyms && (
-                            <td rowSpan={span}>
+                          {show.antonyms && (
+                            <td rowSpan={span} className="vocab-table__chips-cell">
                               {entry.antonyms.length > 0 ? (
                                 <WordChips words={entry.antonyms} variant="antonym" />
                               ) : (
@@ -107,6 +145,7 @@ const VocabTable = ({ words, filter = () => true }) => {
                               )}
                             </td>
                           )}
+                          {filler && <td rowSpan={span} className="vocab-table__filler" />}
                         </>
                       )}
                     </tr>
