@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { useSelector } from "react-redux";
 import BackButton from "../../components/common/BackButton/BackButton.jsx";
 import Flashcard from "../../components/recall/Flashcard/Flashcard.jsx";
-import RecallListPicker from "../../components/recall/RecallListPicker/RecallListPicker.jsx";
+import ListPicker from "../../components/common/ListPicker/ListPicker.jsx";
 import RecallResults from "../../components/recall/RecallResults/RecallResults.jsx";
 import { getStudySetBySlug } from "../../data/studySets.js";
 import { getRecallField, DEFAULT_RECALL_FIELD } from "../../data/recallFields.js";
@@ -208,7 +208,7 @@ const Recall = () => {
         </p>
       </header>
       {pickerOpen && (
-        <RecallListPicker
+        <ListPicker
           lists={lists}
           counts={listCounts}
           initialSelected={selectedLists ?? lists}

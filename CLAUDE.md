@@ -19,7 +19,7 @@ All routes use query params. `/?set=<slug>&method=<method>` opens the review-met
 - **Learn** (`/learn`): the set's words in a `VocabTable`.
 - **Recall** (`/recall`): flashcards.
   - A "Test on" picker chooses the field from [src/data/recallFields.js](src/data/recallFields.js) (default `definition`). It only offers fields some word has (`availableRecallFields`), so Vocab Lists 1-6 gets Part of speech and Definition only. Space or a click flips the card.
-  - A set whose words come from more than one `list` first opens `RecallListPicker`, a popup with every list selected. The user toggles lists and presses Continue; closing it goes back to the study sets. The toolbar's "Change" button reopens it, and confirming restarts every field on the picked lists.
+  - A set whose words come from more than one `list` first opens `ListPicker` (in `common/`), a popup with every list selected. The user toggles lists and presses Continue; closing it goes back to the study sets. The toolbar's "Change" button reopens it, and confirming restarts every field on the picked lists.
   - A word with several `senses` shows its answer as a numbered list (`parts` on the card).
   - For such sets, `RecallResults` also lists each studied list under the ring, weakest first (lowest share remembered), with a rating bar and counts. The weakest list is marked "Practice next" unless all its cards were remembered.
   - `buildDeck` in [src/utils/recallDeck.js](src/utils/recallDeck.js):
@@ -30,6 +30,7 @@ All routes use query params. `/?set=<slug>&method=<method>` opens the review-met
   - `requeueCard` puts Don't remember and Close cards back at a random later spot. Results count only each card's first rating.
   - Each "Test on" field keeps its own session while the page is open. Practice Again restarts only the current field.
 - **Context** (`/context`): a quiz of a chosen length (from [src/data/contextQuiz.js](src/data/contextQuiz.js)). The length is picked with a stepper: the number in the middle, with arrows that step through the lengths by 5. An arrow is disabled when the next length is past 5 or beyond what the set can fill.
+  - A set with more than one `list` first opens the same `ListPicker` as Recall; closing it before picking goes back to the study sets. The questions use only the picked lists' words, and the setup card's "Change" button reopens the picker.
   - `buildQuestionPools` / `buildQuiz` in [src/utils/contextQuiz.js](src/utils/contextQuiz.js) use five question types: usage (Yes/No), fill in the blank, synonym/antonym, roots and definitions. Each type aims for ~100+ distinct questions per set.
   - `buildQuiz` rotates through the types and prefers words not asked yet. Typeable questions are typed about half the time.
   - `gradeResponse` ignores case, hyphens and quotes.

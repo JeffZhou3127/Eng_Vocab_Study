@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { useSelector } from "react-redux";
 import BackButton from "../../components/common/BackButton/BackButton.jsx";
+import ListPicker from "../../components/common/ListPicker/ListPicker.jsx";
 import ContextQuestion from "../../components/context/ContextQuestion/ContextQuestion.jsx";
 import ContextResults from "../../components/context/ContextResults/ContextResults.jsx";
 import { getStudySetBySlug } from "../../data/studySets.js";
@@ -24,13 +25,33 @@ const joinPhrases = (phrases) =>
 // The user picks how many questions to answer, takes the quiz, then sees results.
 const Context = () => {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const slug = searchParams.get("set");
   const studySet = getStudySetBySlug(slug);
   const vocabSet = useSelector(selectVocabSet(slug));
-  const words = useMemo(() => vocabSet?.words ?? [], [vocabSet]);
+  const allWords = useMemo(() => vocabSet?.words ?? [], [vocabSet]);
   const title = studySet?.title ?? vocabSet?.title ?? "Study set";
   const color = studySet ? getSetColor(studySet.id) : undefined;
   const backTo = studySet ? `/?set=${encodeURIComponent(studySet.slug)}&method=context` : "/";
+
+  // Combined sets split their words into lists (`list`). Their lists are
+  // chosen in a popup before the quiz is set up, and can be changed later.
+  const listCounts = {};
+  allWords.forEach((entry) => {
+    if (entry.list) listCounts[entry.list] = (listCounts[entry.list] ?? 0) + 1;
+  });
+  const lists = Object.keys(listCounts);
+  const hasLists = lists.length > 1;
+
+  // null until the lists are picked (always null for sets without lists).
+  const [selectedLists, setSelectedLists] = useState(null);
+  const [pickerOpen, setPickerOpen] = useState(hasLists);
+  const words = useMemo(
+    () => (selectedLists ? allWords.filter((entry) => selectedLists.includes(entry.list)) : allWords),
+    [allWords, selectedLists],
+  );
+  // Nothing to quiz on until a combined set's lists are picked.
+  const ready = !hasLists || selectedLists !== null;
 
   const pools = useMemo(() => buildQuestionPools(words, slug), [words, slug]);
   const available = countQuestions(pools);
@@ -52,6 +73,13 @@ const Context = () => {
   const [questions, setQuestions] = useState([]);
   const [position, setPosition] = useState(0);
   const [results, setResults] = useState([]);
+
+  // Picking lists goes back to setup, since the quiz's words changed.
+  const confirmLists = (picked) => {
+    setSelectedLists(picked);
+    setPickerOpen(false);
+    setPhase("setup");
+  };
 
   const start = () => {
     setQuestions(buildQuiz(buildQuestionPools(words, slug), pickedCount));
@@ -89,8 +117,17 @@ const Context = () => {
           {words.length} {words.length === 1 ? "word" : "words"}
         </p>
       </header>
+      {pickerOpen && (
+        <ListPicker
+          lists={lists}
+          counts={listCounts}
+          initialSelected={selectedLists ?? lists}
+          onConfirm={confirmLists}
+          onCancel={() => (selectedLists ? setPickerOpen(false) : navigate(backTo))}
+        />
+      )}
 
-      {available === 0 ? (
+      {!ready ? null : available === 0 ? (
         <p className="context__empty">
           {words.length > 0 ? "This study set has nothing to quiz on yet." : "This study set has no words yet."}
         </p>
@@ -99,6 +136,12 @@ const Context = () => {
           <h2 id="context-setup-title" className="context__setup-title">
             How many questions?
           </h2>
+          {hasLists && (
+            <button type="button" className="context__lists" onClick={() => setPickerOpen(true)}>
+              {selectedLists.length === lists.length ? "All lists" : `${selectedLists.length} of ${lists.length} lists`}
+              <span className="context__lists-action">Change</span>
+            </button>
+          )}
           <div className="context__stepper" style={{ "--icon": `url("${triangleIcon}")` }}>
             <button
               type="button"
