@@ -21,6 +21,7 @@ All routes use query params. `/?set=<slug>&method=<method>` opens the review-met
   - A "Test on" picker chooses the field from [src/data/recallFields.js](src/data/recallFields.js) (default `definition`). It only offers fields some word has (`availableRecallFields`), so Vocab Lists 1-6 gets Part of speech and Definition only. Space or a click flips the card.
   - A set whose words come from more than one `list` first opens `RecallListPicker`, a popup with every list selected. The user toggles lists and presses Continue; closing it goes back to the study sets. The toolbar's "Change" button reopens it, and confirming restarts every field on the picked lists.
   - A word with several `senses` shows its answer as a numbered list (`parts` on the card).
+  - For such sets, `RecallResults` also lists each studied list under the ring, weakest first (lowest share remembered), with a rating bar and counts. The weakest list is marked "Practice next" unless all its cards were remembered.
   - `buildDeck` in [src/utils/recallDeck.js](src/utils/recallDeck.js):
     - always shuffles the deck and skips words with no answer for the field;
     - reverses about half the cards on reversible fields;

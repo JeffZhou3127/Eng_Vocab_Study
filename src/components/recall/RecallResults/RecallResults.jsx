@@ -40,10 +40,70 @@ const Stat = ({ rating, percent }) => {
   );
 };
 
+const percentOf = (count, total) => (total > 0 ? Math.round((count / total) * 100) : 0);
+
+// Weakest first: the lowest share remembered, then the most not remembered.
+const byWeakest = (a, b) =>
+  a.counts.remembered / a.total - b.counts.remembered / b.total ||
+  b.counts.forgot / b.total - a.counts.forgot / a.total;
+
+// One row per studied list: a bar split by rating and the counts. The
+// weakest list(s) are marked "Practice next" unless every card was remembered.
+const ListResults = ({ results, ratings }) => {
+  const sorted = [...results].sort(byWeakest);
+  const weakest = sorted[0];
+  const needsPractice = (result) =>
+    result.counts.remembered < result.total && byWeakest(result, weakest) === 0;
+
+  return (
+    <div className="recall-results__lists">
+      <h3 className="recall-results__lists-title">By list, weakest first</h3>
+      <ol className="recall-results__list-rows">
+        {sorted.map((result) => (
+          <li
+            key={result.list}
+            className={`recall-results__list${needsPractice(result) ? " recall-results__list--weak" : ""}`}
+          >
+            <div className="recall-results__list-head">
+              <span className="recall-results__list-name">{result.list}</span>
+              {needsPractice(result) && <span className="recall-results__list-badge">Practice next</span>}
+              <span className="recall-results__list-score">
+                {percentOf(result.counts.remembered, result.total)}%
+              </span>
+            </div>
+            <div className="recall-results__list-bar" aria-hidden="true">
+              {ratings.map((rating) =>
+                result.counts[rating.key] > 0 ? (
+                  <span
+                    key={rating.key}
+                    className="recall-results__list-segment"
+                    style={{
+                      width: `${(result.counts[rating.key] / result.total) * 100}%`,
+                      background: rating.color,
+                    }}
+                  />
+                ) : null,
+              )}
+            </div>
+            <p className="recall-results__list-detail">
+              {ratings.map((rating) => (
+                <span key={rating.key} style={{ "--rate-color": rating.color }}>
+                  {result.counts[rating.key]} {rating.label.toLowerCase()}
+                </span>
+              ))}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+};
+
 // End-of-deck summary: a ring split by how the cards were rated, the
-// percentages inside it, and a Practice Again button.
-// `counts` is { forgot, close, remembered }.
-const RecallResults = ({ counts, total, onPracticeAgain }) => {
+// percentages inside it, a per-list breakdown for combined sets and a
+// Practice Again button. `counts` is { forgot, close, remembered };
+// `listResults` is [{ list, counts, total }].
+const RecallResults = ({ counts, total, listResults = [], onPracticeAgain }) => {
   const buttonRef = useRef(null);
 
   useEffect(() => {
@@ -91,7 +151,7 @@ const RecallResults = ({ counts, total, onPracticeAgain }) => {
             <Stat
               key={rating.key}
               rating={rating}
-              percent={total > 0 ? Math.round((counts[rating.key] / total) * 100) : 0}
+              percent={percentOf(counts[rating.key], total)}
             />
           ))}
         </ul>
@@ -99,6 +159,7 @@ const RecallResults = ({ counts, total, onPracticeAgain }) => {
       <p className="recall-results__summary">
         {counts.remembered} of {total} remembered
       </p>
+      {listResults.length > 0 && <ListResults results={listResults} ratings={ratings} />}
       <button ref={buttonRef} type="button" className="recall-results__again" onClick={onPracticeAgain}>
         Practice Again
       </button>

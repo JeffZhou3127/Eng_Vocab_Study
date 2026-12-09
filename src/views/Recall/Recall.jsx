@@ -17,6 +17,24 @@ const isTypingTarget = (target) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
+// Counts each list's first ratings: [{ list, counts, total }] in list order,
+// leaving out lists with no rated cards.
+const tallyByList = (lists, deck, ratings) => {
+  const listOf = Object.fromEntries(deck.map((item) => [item.id, item.list]));
+  const results = lists.map((list) => ({
+    list,
+    counts: Object.fromEntries(recallRatings.map((item) => [item.key, 0])),
+    total: 0,
+  }));
+  Object.entries(ratings).forEach(([id, key]) => {
+    const result = results.find((item) => item.list === listOf[id]);
+    if (!result) return;
+    result.counts[key] += 1;
+    result.total += 1;
+  });
+  return results.filter((result) => result.total > 0);
+};
+
 // How long the card flashes the rating's color before the next card shows.
 const FLASH_MS = 450;
 
@@ -174,6 +192,9 @@ const Recall = () => {
     counts[key] += 1;
   });
 
+  // The same tally per studied list, for combined sets' results.
+  const listResults = hasLists && selectedLists ? tallyByList(selectedLists, deck, ratings) : [];
+
   return (
     <main className="recall" style={{ "--set-color": color, "--method-color": "var(--method-recall)" }}>
       <BackButton to={backTo}>Back to study sets</BackButton>
@@ -228,6 +249,7 @@ const Recall = () => {
             <RecallResults
               counts={counts}
               total={Object.keys(ratings).length}
+              listResults={listResults}
               onPracticeAgain={practiceAgain}
             />
           ) : card ? (

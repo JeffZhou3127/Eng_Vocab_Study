@@ -71,6 +71,7 @@ const wordCards = (words, fieldKey) =>
       id: `word:${entry.word}`,
       term: entry.word,
       termKind: "word",
+      list: entry.list,
       value: entry[fieldKey],
       parts: entry.senses?.length > 1 ? entry.senses.map((sense) => sense[fieldKey]) : undefined,
     }));
