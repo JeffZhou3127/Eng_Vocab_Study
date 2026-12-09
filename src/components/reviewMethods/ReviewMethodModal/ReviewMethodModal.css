@@ -23,7 +23,6 @@ html:has(.review-method-modal[open]) {
 .review-method-modal::backdrop {
   background: var(--overlay);
   backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }
 
 .review-method-modal[open]::backdrop {

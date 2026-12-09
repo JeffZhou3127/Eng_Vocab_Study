@@ -22,7 +22,6 @@ html:has(.list-picker[open]) {
 .list-picker::backdrop {
   background: var(--overlay);
   backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }
 
 .list-picker[open]::backdrop {
