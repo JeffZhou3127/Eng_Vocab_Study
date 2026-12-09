@@ -29,7 +29,7 @@ Then open the address Vite prints (usually http://localhost:5173).
 | `npm run preview` | Serve the production build locally        |
 | `npm run lint`    | Lint the code with oxlint                 |
 
-Alternatively, you can visit the published website.
+Alternatively, you can visit the [published website](https://jeffsstudyquizzes.vercel.app/).
 
 ## Adding a study set
 
