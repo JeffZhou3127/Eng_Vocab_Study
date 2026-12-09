@@ -2,55 +2,100 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project state
+## Overview
 
-`eng-vocab-study` is a freshly scaffolded React 19 + Vite 8 app (from the `create-vite` React JS template). [src/App.jsx](src/App.jsx) sets up React Router with `Homepage` at `/`, `Learn` at `/learn`, `Recall` at `/recall`, `Context` at `/context` and `Exam` at `/exam`. `Homepage` renders a `StudySetCards` card for each entry in `studySets` from [src/data/studySets.js](src/data/studySets.js) (`id`, `slug`, `title`, `description`, `author`, optional `disabled`; hardcoded for now). `slug` is the CSV file name and the key of the set's words in Redux. A `disabled` set's card is grayed out, can't be clicked or focused, and `?set=` for it doesn't open the popup (currently "Vocab Lists 1-6", a "Coming soon" placeholder still pointing at `Vocab_List_6`).
+`eng-vocab-study` is a React 19 + Vite 8 app (scaffolded from the `create-vite` React JS template) for studying vocab sets. [src/App.jsx](src/App.jsx) routes `/` → `Homepage`, `/learn`, `/recall`, `/context` and `/exam`.
 
-Routes use query params rather than path params:
-- `/?set=<slug>&method=<method>` opens the review-method popup for that set, with `method` (optional) preselected. Opening a card sets `?set=`; closing the popup clears the query.
-- `/learn?set=<slug>` shows the set's words in a `VocabTable`. Its back button links to `/?set=<slug>&method=learn`, so the popup reopens. The popup's Study button navigates here when Learn is picked.
-- `/recall?set=<slug>` is the flashcard review page. A "Test on" picker (fields from [src/data/recallFields.js](src/data/recallFields.js), default `definition`) picks what is tested; clicking the card or pressing Space (handled on `window`) flips it. The deck comes from `buildDeck` in [src/utils/recallDeck.js](src/utils/recallDeck.js): words with no answer for the field are left out, and in Roots mode each card is a root rather than a word (merged across words): `name = meaning` entries test the meaning, and `from <word>` entries with no `=` test which vocab word they belong to; other entries are skipped. The deck is always shuffled, and on reversible fields about half the cards are reversed (they show the answer and ask for the word or root). Below the card, three outlined rating buttons from [src/data/recallRatings.js](src/data/recallRatings.js) (Don't remember: red, ←; Close: yellow; Remembered: green, →; colors are the `--rating-*` variables) record the rating and advance; the card first flashes the rating's color for about 0.45s (input is ignored meanwhile). They (and the arrow keys) are disabled and grayed out until the card is flipped. The `n / total` counter sits above the card. Cards rated Don't remember or Close are put back at a random later spot by `requeueCard` (never directly next unless they were the last card), so the deck grows; the results count each card's first rating only. After the last card, `RecallResults` shows a ring split by the share of each rating, with animated percentages inside, and a Practice Again button that builds a fresh deck. Each "Test on" field keeps its own session (deck, position and ratings) while the page is open, so switching fields resumes where that field was left; Practice Again restarts only the current field. Its back button links to `/?set=<slug>&method=recall`. The popup's Study button navigates here when Recall is picked.
-- `/context?set=<slug>` is the Context quiz. The user first picks a length (5, 10, 15, 20 or 25 questions, from [src/data/contextQuiz.js](src/data/contextQuiz.js); lengths above what the set can produce are disabled), then answers one question at a time, gets correct/close/wrong feedback with the word's definition, and ends on `ContextResults` (ring split into correct/close/wrong, a review of everything not correct, Practice Again / Change length). Questions come from `buildQuestionPools` / `buildQuiz` in [src/utils/contextQuiz.js](src/utils/contextQuiz.js), five types, each aiming for ~100+ distinct questions per set so repeats are rare: usage (is the [bracketed] word used correctly? Yes/No), fill in the blank (4 word options, same part of speech first), synonym/antonym (one shown; word → synonym is pick-only, synonym → word can be typed, plus "which word means the same as / the opposite of the highlighted word" in a sentence), roots (root ↔ meaning, alone or in a sentence using a word with that root; which word contains the root; `from <word>` roots ↔ their vocab word) and definitions (word → definition is pick-only, definition → word can be typed, plus "what does the highlighted word mean" in a sentence). Typeable questions are typed about half the time. `gradeResponse` ignores case, hyphens and quotes; a typed answer that isn't exact but is at least 70% similar (`CLOSE_SIMILARITY`, Levenshtein-based) counts as "close" (passes, tracked separately from correct); picked options must match exactly. `buildQuiz` takes types in turn and prefers words/roots not asked yet. Example sentences aren't in the CSV: they live in [src/data/contextSentences.js](src/data/contextSentences.js) per set and word (`correct` / `incorrect`, vocab word in `[brackets]`; about 7 correct and 6 incorrect per word; correct ones must use the word's exact spelling since they double as blanks and in-context questions), and words without an entry skip all sentence-based questions, so a new set needs sentences to reach ~100 per type. Its back button links to `/?set=<slug>&method=context`. The popup's Study button navigates here when Context is picked.
-- `/exam?set=<slug>` is the practice exam: one long form split into sections, not one question at a time. Each section is wrapped in `ExamSection` (numbered title, answered count, instructions). Section 1, matching definitions (`ExamMatching`), is a three-column table of Word, Part of speech and Definition, one row per word with a definition, in random order (`buildMatchingRows` in [src/utils/examMatching.js](src/utils/examMatching.js)). The Word column is a searchable `Combobox` (typed text that doesn't exactly match an option is dropped on blur) over the set's words; Part of speech is a native `<select>` over the standard list in [src/data/exam.js](src/data/exam.js) plus any other part of speech the set uses. Section 2, roots (`ExamRoots`), has up to 10 typed questions (`ROOTS_QUESTION_COUNT`), one per root that has a meaning (`collectRoots` from the Context quiz; `from <word>` roots without `=` are skipped), each randomly giving the root and asking for its meaning or the reverse (`buildRootQuestions` in [src/utils/examRoots.js](src/utils/examRoots.js)). As on the real test, close counts as correct: `isRootAnswerCorrect` passes answers at least `CLOSE_SIMILARITY` alike. Section 3, synonyms and antonyms (`ExamRelated`), is one mixed table of up to 6 questions (`RELATED_QUESTION_COUNT`), one per word: each row shows a term tagged "synonym of" or "antonym of" and the word is picked with the same `Combobox`. `buildRelatedQuestions` in [src/utils/examRelated.js](src/utils/examRelated.js) alternates kinds where a word has both (about half each), shuffles the rows, and only uses terms listed under a single word, so the answer is unambiguous. Section 4, fill in the blanks (`ExamStory`), is one story picked at random from [src/data/examStories.js](src/data/examStories.js) (about 25 per set, each a `title` and `paragraphs` using every vocab word exactly once in `[brackets]`; a derived form is written `[foreordained|foreordain]`, form then the word as spelled in the CSV); `buildStory` in [src/utils/examStory.js](src/utils/examStory.js) turns each bracketed word into a numbered inline `Combobox` blank whose answer is the form the story uses (lowercase), and whose options are that story's word bank (all its blanks' forms, alphabetical) rather than the set's base words. A new set needs its own stories, or the section is left out. Sections a set can't fill are left out and the rest are numbered in order. The sections and their answers (keyed by row/question id) live in `ExamForm`, which `Exam` keys on an attempt counter so "Take a new exam" remounts it with fresh questions and no answers. Enter in a text field doesn't submit; the Submit exam button at the end does (it notes how many questions are blank, which count as wrong). `gradeExam` in [src/utils/examGrade.js](src/utils/examGrade.js) scores it: every question is 1 point except part of speech, which is 0.5 (`POINTS` in [src/data/exam.js](src/data/exam.js)), and the percentage maps to a letter grade with + or - by `gradeScale` (A+ ≥97, A ≥93, A- ≥90, … D- ≥60, else F). After submitting, the form is disabled for review, each field is outlined green or red with an `ExamMark` showing the correct answer when wrong, section headers show points instead of the answered count, and `ExamResults` (letter grade in a colored circle, points and percentage, points per section) replaces the button. Its back button links to `/?set=<slug>&method=exam`. The popup's Study button navigates here when Exam is picked.
+### Study sets
 
-The template's images have been removed, but its stylesheets ([src/App.css](src/App.css), [src/index.css](src/index.css)) remain; treat them as disposable when building features.
+- Metadata lives in [src/data/studySets.js](src/data/studySets.js) (`id`, `slug`, `title`, `description`, `author`, optional `disabled`). `slug` is both the CSV file name and the set's key in Redux.
+- `Homepage` renders a `StudySetCards` card per set. A `disabled` card is grayed out, can't be clicked or focused, and `?set=` for it doesn't open the popup. No set is disabled right now.
+- "Vocab Lists 1-6" (`Vocab_Lists_1-6`) matches [allVocab/Vocab_Lists_1-6.csv](src/assets/studySets/allVocab/Vocab_Lists_1-6.csv), but nothing loads `allVocab/` yet, so the set has no words.
+
+### Routes
+
+All routes use query params. `/?set=<slug>&method=<method>` opens the review-method popup, with `method` (optional) preselected; closing the popup clears the query. The popup's Study button goes to the chosen method's page (`/<method>?set=<slug>`), and each page's back button returns to `/?set=<slug>&method=<method>`.
+
+- **Learn** (`/learn`): the set's words in a `VocabTable`.
+- **Recall** (`/recall`): flashcards.
+  - A "Test on" picker chooses the field from [src/data/recallFields.js](src/data/recallFields.js) (default `definition`). Space or a click flips the card.
+  - `buildDeck` in [src/utils/recallDeck.js](src/utils/recallDeck.js):
+    - always shuffles the deck and skips words with no answer for the field;
+    - reverses about half the cards on reversible fields;
+    - in Roots mode makes one card per root, merged across words: `name = meaning` entries test the meaning, `from <word>` entries test the vocab word, and other entries are skipped.
+  - Ratings come from [src/data/recallRatings.js](src/data/recallRatings.js): Don't remember (←), Close and Remembered (→), colored by the `--rating-*` variables. They're disabled until the card is flipped.
+  - `requeueCard` puts Don't remember and Close cards back at a random later spot. Results count only each card's first rating.
+  - Each "Test on" field keeps its own session while the page is open. Practice Again restarts only the current field.
+- **Context** (`/context`): a quiz of a chosen length (from [src/data/contextQuiz.js](src/data/contextQuiz.js)). Lengths the set can't fill are disabled.
+  - `buildQuestionPools` / `buildQuiz` in [src/utils/contextQuiz.js](src/utils/contextQuiz.js) use five question types: usage (Yes/No), fill in the blank, synonym/antonym, roots and definitions. Each type aims for ~100+ distinct questions per set.
+  - `buildQuiz` rotates through the types and prefers words not asked yet. Typeable questions are typed about half the time.
+  - `gradeResponse` ignores case, hyphens and quotes.
+    - A typed answer that is at least `CLOSE_SIMILARITY` (70%, Levenshtein) alike counts as "close": it passes but is tracked separately.
+    - Picked options must match exactly.
+  - Example sentences live in [src/data/contextSentences.js](src/data/contextSentences.js), per set and word, as `correct` / `incorrect` lists with the word in `[brackets]` (about 7 correct and 6 incorrect each).
+    - Correct sentences must use the word's exact spelling.
+    - Words without sentences skip all sentence-based questions, so a new set needs sentences.
+- **Exam** (`/exam`): one form, split into `ExamSection`s. Sections a set can't fill are left out, and the rest are renumbered.
+  1. **Matching** (`ExamMatching`, `buildMatchingRows` in [src/utils/examMatching.js](src/utils/examMatching.js)): each row has a Word `Combobox` and a Part of speech `<select>`. The options are the list in [src/data/exam.js](src/data/exam.js) plus any part of speech the set uses.
+  2. **Roots** (`ExamRoots`, `buildRootQuestions` in [src/utils/examRoots.js](src/utils/examRoots.js)): up to `ROOTS_QUESTION_COUNT` typed questions, root → meaning or the reverse. A close answer (`CLOSE_SIMILARITY`) counts as correct.
+  3. **Synonyms/antonyms** (`ExamRelated`, `buildRelatedQuestions` in [src/utils/examRelated.js](src/utils/examRelated.js)): up to `RELATED_QUESTION_COUNT` rows. It only uses terms listed under a single word, so each answer is unambiguous.
+  4. **Story** (`ExamStory`, `buildStory` in [src/utils/examStory.js](src/utils/examStory.js)): one random story from [src/data/examStories.js](src/data/examStories.js).
+     - A set has about 25 stories, and each story uses every vocab word exactly once in `[brackets]`.
+     - A derived form is written `[foreordained|foreordain]`: the form, then the CSV spelling.
+     - The answer for each blank is the form the story uses, and the word bank is that story's forms. A set without stories has no Story section.
+  - Grading:
+    - `ExamForm` holds the answers. `Exam` keys `ExamForm` on an attempt counter, so "Take a new exam" remounts it with fresh questions.
+    - Enter doesn't submit the form.
+    - `gradeExam` in [src/utils/examGrade.js](src/utils/examGrade.js) gives every question 1 point, except part of speech, which is 0.5 (`POINTS`). Blank answers are wrong.
+    - `gradeScale` turns the percentage into a letter grade (A+ ≥97 … D- ≥60, else F).
+    - After submitting, fields are marked right or wrong (`ExamMark`), and `ExamResults` shows the grade.
+
+The template stylesheets ([src/App.css](src/App.css), [src/index.css](src/index.css)) are disposable.
 
 ## Commands
 
-- `npm run dev`: start the Vite dev server with HMR
+- `npm run dev`: start the Vite dev server
 - `npm run build`: production build to `dist/`
-- `npm run preview`: serve the built `dist/`
+- `npm run preview`: serve the build in `dist/`
 - `npm run lint`: run oxlint (config in [.oxlintrc.json](.oxlintrc.json))
 
-No test runner is configured. If tests are needed, Vitest is the natural fit with Vite (it would need to be installed).
+No test runner is set up. If tests are needed, use Vitest (not installed).
 
 ## Project structure
 
-- `src/views/`: page-level components, one per route. Like components, each view lives in its own PascalCase folder holding `ViewName.jsx` and `ViewName.css` (e.g. [src/views/Learn/Learn.jsx](src/views/Learn/Learn.jsx)). Routes are defined in [src/App.jsx](src/App.jsx) with React Router (the `react-router` package).
-- `src/components/`: reusable components, grouped into camelCase feature folders: `common/` (shared UI such as `BackButton` and `Combobox`), `studySets/`, `reviewMethods/`, `vocab/` (`VocabTable`, `WordChips`), `recall/` (`Flashcard`, `RecallResults`), `context/` (`ContextQuestion`, `ContextResults`) and `exam/` (`ExamForm`, `ExamSection`, `ExamMatching`, `ExamRoots`, `ExamRelated`, `ExamStory`, `ExamMark`, `ExamResults`). Inside a feature folder, each component lives in its own PascalCase folder named after it, holding `ComponentName.jsx` and `ComponentName.css`; the `.jsx` imports its own `.css`. Example: [src/components/studySets/StudySetCards/StudySetCards.jsx](src/components/studySets/StudySetCards/StudySetCards.jsx).
-- `src/data/`: static app data as plain modules (e.g. study set metadata).
-- `src/store/`: Redux Toolkit store ([store.js](src/store/store.js), provided in [src/index.jsx](src/index.jsx)) and slices. `vocabSlice` holds the vocab study sets as `state.vocab.sets`, keyed by CSV file name; read them with `selectVocabSets` / `selectVocabSet(name)`.
-- `src/assets/studySets/indVocab/`: vocab study sets as UTF-8 CSVs (header `Word,Part of Speech,Definition,Root / Prefix / Suffix / Etymology,Synonyms,Antonyms`). [parseVocabCsv.js](src/assets/studySets/indVocab/parseVocabCsv.js) loads every `.csv` in the folder via `import.meta.glob` and parses each row into `{ word, partOfSpeech, definition, roots[], synonyms[], antonyms[] }`. In the CSV, synonyms and antonyms are comma-separated and multiple roots are semicolon-separated (`gyne- = woman; -cracy = rule`); other columns are never split. Dropping in a new CSV adds a set automatically.
+- `src/views/<View>/`: one page per route, as `View.jsx` + `View.css`.
+- `src/components/<feature>/<Component>/`: `Component.jsx` + `Component.css`, and the `.jsx` imports its own `.css`. The feature folders are camelCase: `common/`, `studySets/`, `reviewMethods/`, `vocab/`, `recall/`, `context/`, `exam/`.
+- `src/data/`: static app data modules.
+- `src/utils/`: question and deck builders and grading.
+- `src/store/`: the Redux Toolkit store. `vocabSlice` holds the vocab sets as `state.vocab.sets`, keyed by CSV file name. Read them with `selectVocabSets` / `selectVocabSet(name)`.
+- `src/assets/studySets/indVocab/`: one UTF-8 CSV per set, with the header `Word,Part of Speech,Definition,Root / Prefix / Suffix / Etymology,Synonyms,Antonyms`.
+  - [parseVocabCsv.js](src/assets/studySets/indVocab/parseVocabCsv.js) globs every `.csv` here, so a new CSV adds a set automatically. Each row becomes `{ word, partOfSpeech, definition, roots[], synonyms[], antonyms[] }`.
+  - Synonyms and antonyms are split on commas, and roots on semicolons (`gyne- = woman; -cracy = rule`). The other columns are never split.
+- `src/assets/studySets/allVocab/`: combined sets that span several lists. Their CSVs have only `Word,Part of Speech,Definition`, with divider rows such as `Vocabulary List 1,,`. They aren't loaded yet.
 
 ## Styling
 
-- Theme colors, fonts and shadows are CSS variables on `:root` in [src/index.css](src/index.css). Use these variables rather than hardcoded colors.
-- Dark mode follows the device setting through a `@media (prefers-color-scheme: dark)` block that overrides the same variables. There is no toggle. New colors need both a light value and a dark value.
-- Fonts are Fredoka (`--font-heading`) and Nunito (`--font-body`), loaded from Google Fonts in [index.html](index.html).
-- Class names follow BEM, prefixed with the component or view name, e.g. `study-set-card__title` and `homepage__cards`.
-- Colored elements read a local custom property set through inline `style`: `--set-color` for study sets (from `getSetColor(id)` in [src/utils/setColor.js](src/utils/setColor.js), which cycles through `--set-color-0`…`--set-color-9` by `id % 10`) and `--method-color` for review methods (`--method-learn`/`-recall`/`-context`/`-exam`). Tints use `color-mix()` rather than separate "soft" variables. Text on colored fills uses `--on-color`.
-- Icons live in `src/assets/icons/` as single-color SVGs. Components import them as URLs and paint them with a CSS `mask` plus `background-color` set to a theme color (e.g. `var(--method-color)`), so the icon color follows the theme (see `ReviewMethodCard`).
-- Popups use a native `<dialog>` opened with `showModal()` (see `ReviewMethodModal`). The backdrop is styled through `::backdrop` with `--overlay` and a blur.
-- `StudySetCards` cards are fixed 240px squares. The title is clamped to 2 lines, the description to 3 and the author to 1, so long text ends in "…" instead of resizing the card.
+- Theme colors, fonts and shadows are CSS variables on `:root` in [src/index.css](src/index.css), so don't hardcode colors.
+- Dark mode follows `prefers-color-scheme` (there is no toggle), so every new color needs both a light and a dark value.
+- Fonts: Fredoka (`--font-heading`) and Nunito (`--font-body`), from Google Fonts in [index.html](index.html).
+- Class names follow BEM, prefixed with the component or view name (e.g. `study-set-card__title`).
+- Colored elements read a custom property set through inline `style`:
+  - `--set-color` comes from `getSetColor(id)` in [src/utils/setColor.js](src/utils/setColor.js) (`--set-color-0`…`9`).
+  - `--method-color` uses `--method-learn`/`-recall`/`-context`/`-exam`.
+  - Tints use `color-mix()`, and text on colored fills uses `--on-color`.
+- Icons are single-color SVGs in `src/assets/icons/`, imported as URLs and painted with a CSS `mask` plus `background-color` (see `ReviewMethodCard`).
+- Popups are a native `<dialog>` opened with `showModal()`, with `::backdrop` using `--overlay` and a blur (see `ReviewMethodModal`).
+- `StudySetCards` cards are fixed 240px squares, with the title clamped to 2 lines, the description to 3 and the author to 1.
 
 ## Stack notes
 
-- Plain JavaScript/JSX (no TypeScript), ES modules (`"type": "module"`).
-- Entry: [index.html](index.html) loads [src/index.jsx](src/index.jsx), which mounts `<App />` inside `StrictMode` (effects run twice in dev).
-- Linting uses **oxlint**, not ESLint. Enabled plugins: `react`, `oxc`. Notable rules: `react/rules-of-hooks` (error) and `react/only-export-components` (warn; keeps component files Fast Refresh–compatible, so put non-component exports in separate modules).
+- Plain JS/JSX, ES modules. [index.html](index.html) loads [src/index.jsx](src/index.jsx), which mounts `<App />` in `StrictMode`, so effects run twice in dev.
+- Lint with **oxlint** (plugins `react` and `oxc`).
+  - `react/rules-of-hooks` is an error.
+  - `react/only-export-components` is a warning, so put non-component exports in separate modules.
 - The React Compiler is not enabled.
 
 ## Code style
 
-- Use double quotes for strings and always end statements with semicolons. No formatter or lint rule enforces this, so follow it by hand.
-- Write every function as an arrow function (e.g. `const App = () => { ... };`), including components; don't use function declarations.
+- Use double quotes and always end statements with semicolons. Nothing enforces this, so follow it by hand.
+- Write every function as an arrow function, components included.

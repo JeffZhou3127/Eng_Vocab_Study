@@ -20,7 +20,7 @@ const StudySetCards = ({ title, description, author, color, disabled = false, on
     >
       <h3 className="study-set-card__title">{title}</h3>
       <p className="study-set-card__description">{description}</p>
-      <p className="study-set-card__author">✏️ {author}</p>
+      <p className="study-set-card__author">✏️ Created by {author}</p>
     </div>
   );
 };

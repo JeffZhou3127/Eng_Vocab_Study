@@ -10,12 +10,10 @@ export const studySets = [
   },
   {
     id: 2,
-    slug: "Vocab_List_6",
+    slug: "Vocab_Lists_1-6",
     title: "Vocab Lists 1-6",
-    description: "Coming soon",
-    author: "Coming soon",
-    // Shown grayed out on the homepage and can't be opened yet.
-    disabled: true,
+    description: "Practice all the Vocab Lists for midterms, definitions only",
+    author: "Jeff Zhou",
   },
 ];
 
