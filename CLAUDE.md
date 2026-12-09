@@ -84,6 +84,9 @@ No test runner is set up. If tests are needed, use Vitest (not installed).
   - A word with several meanings numbers both cells (`1. verb; 2. noun` / `1. To become worse; 2. Somebody immoral`). `senses` pairs them up as `[{ partOfSpeech, definition }]`. Only cells starting with `1.` are split, so a plain `;` in a definition is kept. `partOfSpeech` and `definition` keep the raw cell for the other views.
   - `vocabSlice` merges these sets with the `indVocab/` ones.
 - `VocabTable` has a Part of speech column next to Word. Each word is its own `<tbody>` with one row per sense (its `senses`, or one row built from `partOfSpeech` / `definition`), and the other cells span those rows. It leaves out the Roots, Synonyms and Antonyms columns when no word has them, and adds a heading row whenever `list` changes.
+  - While scrolling, `.vocab-table__cover` sticks to the top of the page. It's 16px of page background (level with the Learn view's list panel) over the accent bar, so rows vanish under it. The header row sticks just below it (`top: 26px`).
+    - The cover repeats the page grid (`--page-grid`) with `background-attachment: fixed`, and the body's background is fixed too so the two line up.
+    - Sticking only works because `.vocab-table__frame` uses `overflow-x: clip`, which isn't a scroll container. A container query switches it to `overflow-x: auto` only when the 900px-wide table doesn't fit, and then nothing sticks.
 
 ## Styling
 

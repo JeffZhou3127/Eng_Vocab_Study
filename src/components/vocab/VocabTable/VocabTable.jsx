@@ -29,91 +29,94 @@ const VocabTable = ({ words, filter = () => true }) => {
 
   return (
     <div className="vocab-table">
-      <table className="vocab-table__table">
-        <thead>
-          <tr>
-            <th scope="col" className="vocab-table__number">#</th>
-            <th scope="col">Word</th>
-            <th scope="col">Part of speech</th>
-            <th scope="col">Definition</th>
-            {showRoots && <th scope="col">Root / Etymology</th>}
-            {showSynonyms && <th scope="col">Synonyms</th>}
-            {showAntonyms && <th scope="col">Antonyms</th>}
-          </tr>
-        </thead>
-        {visible.map(({ entry, index }, visibleIndex) => {
-          const senses = getSenses(entry);
-          const span = senses.length;
-          const groupClass = `vocab-table__group${visibleIndex % 2 === 1 ? " vocab-table__group--alt" : ""}`;
+      <div className="vocab-table__cover" aria-hidden="true" />
+      <div className="vocab-table__frame">
+        <table className="vocab-table__table">
+          <thead>
+            <tr>
+              <th scope="col" className="vocab-table__number">#</th>
+              <th scope="col">Word</th>
+              <th scope="col">Part of speech</th>
+              <th scope="col">Definition</th>
+              {showRoots && <th scope="col">Root / Etymology</th>}
+              {showSynonyms && <th scope="col">Synonyms</th>}
+              {showAntonyms && <th scope="col">Antonyms</th>}
+            </tr>
+          </thead>
+          {visible.map(({ entry, index }, visibleIndex) => {
+            const senses = getSenses(entry);
+            const span = senses.length;
+            const groupClass = `vocab-table__group${visibleIndex % 2 === 1 ? " vocab-table__group--alt" : ""}`;
 
-          return (
-            <Fragment key={`${entry.list ?? ""}:${entry.word}`}>
-              {entry.list && entry.list !== visible[visibleIndex - 1]?.entry.list && (
-                <tbody className="vocab-table__list-group">
-                  <tr>
-                    <th scope="colgroup" colSpan={columnCount} className="vocab-table__list">
-                      {entry.list}
-                    </th>
-                  </tr>
+            return (
+              <Fragment key={`${entry.list ?? ""}:${entry.word}`}>
+                {entry.list && entry.list !== visible[visibleIndex - 1]?.entry.list && (
+                  <tbody className="vocab-table__list-group">
+                    <tr>
+                      <th scope="colgroup" colSpan={columnCount} className="vocab-table__list">
+                        {entry.list}
+                      </th>
+                    </tr>
+                  </tbody>
+                )}
+                <tbody className={groupClass}>
+                  {senses.map((sense, senseIndex) => (
+                    <tr key={senseIndex} className="vocab-table__row">
+                      {senseIndex === 0 && (
+                        <>
+                          <td rowSpan={span} className="vocab-table__number">{index + 1}</td>
+                          <th scope="rowgroup" rowSpan={span} className="vocab-table__word-cell">
+                            <span className="vocab-table__word">{entry.word}</span>
+                          </th>
+                        </>
+                      )}
+                      <td className="vocab-table__pos-cell">
+                        {sense.partOfSpeech ? <span className="vocab-table__pos">{sense.partOfSpeech}</span> : <Empty />}
+                      </td>
+                      <td className="vocab-table__definition">{sense.definition || <Empty />}</td>
+                      {senseIndex === 0 && (
+                        <>
+                          {showRoots && (
+                            <td rowSpan={span} className="vocab-table__roots-cell">
+                              {entry.roots.length > 0 ? (
+                                <ul className="vocab-table__roots">
+                                  {entry.roots.map((root) => (
+                                    <li key={root}>{root}</li>
+                                  ))}
+                                </ul>
+                              ) : (
+                                <Empty />
+                              )}
+                            </td>
+                          )}
+                          {showSynonyms && (
+                            <td rowSpan={span}>
+                              {entry.synonyms.length > 0 ? (
+                                <WordChips words={entry.synonyms} variant="synonym" />
+                              ) : (
+                                <Empty />
+                              )}
+                            </td>
+                          )}
+                          {showAntonyms && (
+                            <td rowSpan={span}>
+                              {entry.antonyms.length > 0 ? (
+                                <WordChips words={entry.antonyms} variant="antonym" />
+                              ) : (
+                                <Empty />
+                              )}
+                            </td>
+                          )}
+                        </>
+                      )}
+                    </tr>
+                  ))}
                 </tbody>
-              )}
-              <tbody className={groupClass}>
-                {senses.map((sense, senseIndex) => (
-                  <tr key={senseIndex} className="vocab-table__row">
-                    {senseIndex === 0 && (
-                      <>
-                        <td rowSpan={span} className="vocab-table__number">{index + 1}</td>
-                        <th scope="rowgroup" rowSpan={span} className="vocab-table__word-cell">
-                          <span className="vocab-table__word">{entry.word}</span>
-                        </th>
-                      </>
-                    )}
-                    <td className="vocab-table__pos-cell">
-                      {sense.partOfSpeech ? <span className="vocab-table__pos">{sense.partOfSpeech}</span> : <Empty />}
-                    </td>
-                    <td className="vocab-table__definition">{sense.definition || <Empty />}</td>
-                    {senseIndex === 0 && (
-                      <>
-                        {showRoots && (
-                          <td rowSpan={span} className="vocab-table__roots-cell">
-                            {entry.roots.length > 0 ? (
-                              <ul className="vocab-table__roots">
-                                {entry.roots.map((root) => (
-                                  <li key={root}>{root}</li>
-                                ))}
-                              </ul>
-                            ) : (
-                              <Empty />
-                            )}
-                          </td>
-                        )}
-                        {showSynonyms && (
-                          <td rowSpan={span}>
-                            {entry.synonyms.length > 0 ? (
-                              <WordChips words={entry.synonyms} variant="synonym" />
-                            ) : (
-                              <Empty />
-                            )}
-                          </td>
-                        )}
-                        {showAntonyms && (
-                          <td rowSpan={span}>
-                            {entry.antonyms.length > 0 ? (
-                              <WordChips words={entry.antonyms} variant="antonym" />
-                            ) : (
-                              <Empty />
-                            )}
-                          </td>
-                        )}
-                      </>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </Fragment>
-          );
-        })}
-      </table>
+              </Fragment>
+            );
+          })}
+        </table>
+      </div>
     </div>
   );
 };

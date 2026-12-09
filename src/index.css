@@ -45,6 +45,12 @@
   --button-disabled-bg: #e4e1d8;
   --shadow: 0 1px 2px rgba(35, 38, 47, 0.06), 0 6px 16px rgba(35, 38, 47, 0.1);
   --shadow-raised: 0 4px 8px rgba(35, 38, 47, 0.08), 0 18px 36px rgba(35, 38, 47, 0.16);
+
+  /* The page's graph-paper grid, in 24px squares. Uses --grid-line, so it
+     follows dark mode on its own. */
+  --page-grid:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -97,8 +103,9 @@ body {
   font-family: var(--font-body);
   color: var(--text);
   background-color: var(--bg);
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-image: var(--page-grid);
   background-size: 24px 24px;
+  /* Fixed so things that cover the page (like VocabTable's sticky top) can
+     repeat the grid and line up with it. */
+  background-attachment: fixed;
 }
