@@ -5,15 +5,20 @@ import BackButton from "../../components/common/BackButton/BackButton.jsx";
 import ContextQuestion from "../../components/context/ContextQuestion/ContextQuestion.jsx";
 import ContextResults from "../../components/context/ContextResults/ContextResults.jsx";
 import { getStudySetBySlug } from "../../data/studySets.js";
-import { questionCounts, DEFAULT_QUESTION_COUNT } from "../../data/contextQuiz.js";
+import { contextQuestionTypes, questionCounts, DEFAULT_QUESTION_COUNT } from "../../data/contextQuiz.js";
 import { selectVocabSet } from "../../store/vocabSlice.js";
 import { buildQuestionPools, buildQuiz, countQuestions } from "../../utils/contextQuiz.js";
 import { getSetColor } from "../../utils/setColor.js";
+import triangleIcon from "../../assets/icons/triangle.svg";
 import "./Context.css";
 
 // A count can be picked if the set has enough questions for it. The smallest
 // count is always allowed; with too few questions the quiz uses them all.
 const isCountAvailable = (count, available) => count <= available || count === questionCounts[0];
+
+// "a, b and c"
+const joinPhrases = (phrases) =>
+  phrases.length > 1 ? `${phrases.slice(0, -1).join(", ")} and ${phrases[phrases.length - 1]}` : (phrases[0] ?? "");
 
 // Contextual practice quiz for a study set. The set comes from ?set=<slug>.
 // The user picks how many questions to answer, takes the quiz, then sees results.
@@ -27,11 +32,20 @@ const Context = () => {
   const color = studySet ? getSetColor(studySet.id) : undefined;
   const backTo = studySet ? `/?set=${encodeURIComponent(studySet.slug)}&method=context` : "/";
 
-  const available = useMemo(() => countQuestions(buildQuestionPools(words, slug)), [words, slug]);
+  const pools = useMemo(() => buildQuestionPools(words, slug), [words, slug]);
+  const available = countQuestions(pools);
+  // Only the question types this set has, e.g. no roots for a definitions-only set.
+  const mix = joinPhrases(contextQuestionTypes.filter((_, index) => pools[index].length > 0).map((type) => type.phrase));
   const [count, setCount] = useState(DEFAULT_QUESTION_COUNT);
   const pickedCount = isCountAvailable(count, available)
     ? count
     : [...questionCounts].reverse().find((option) => isCountAvailable(option, available));
+
+  // The arrows step through the counts the set can fill (5 at a time).
+  const countOptions = questionCounts.filter((option) => isCountAvailable(option, available));
+  const countIndex = countOptions.indexOf(pickedCount);
+  const fewer = countOptions[countIndex - 1];
+  const more = countOptions[countIndex + 1];
 
   // "setup" (pick a length), "quiz" or "results".
   const [phase, setPhase] = useState("setup");
@@ -85,23 +99,27 @@ const Context = () => {
           <h2 id="context-setup-title" className="context__setup-title">
             How many questions?
           </h2>
-          <div className="context__counts" role="radiogroup" aria-label="Number of questions">
-            {questionCounts.map((option) => (
-              <button
-                key={option}
-                type="button"
-                role="radio"
-                aria-checked={option === pickedCount}
-                className={`context__count${option === pickedCount ? " context__count--active" : ""}`}
-                disabled={!isCountAvailable(option, available)}
-                onClick={() => setCount(option)}
-              >
-                {option}
-              </button>
-            ))}
+          <div className="context__stepper" style={{ "--icon": `url("${triangleIcon}")` }}>
+            <button
+              type="button"
+              className="context__step context__step--fewer"
+              aria-label="5 fewer questions"
+              disabled={fewer === undefined}
+              onClick={() => setCount(fewer)}
+            />
+            <output className="context__count" aria-live="polite">
+              {pickedCount}
+            </output>
+            <button
+              type="button"
+              className="context__step context__step--more"
+              aria-label="5 more questions"
+              disabled={more === undefined}
+              onClick={() => setCount(more)}
+            />
           </div>
           <p className="context__setup-note">
-            Questions mix word usage, fill in the blank, synonyms and antonyms, roots and definitions.
+            Questions mix {mix}.
             {available < questionCounts[questionCounts.length - 1] &&
               ` This set has ${available} ${available === 1 ? "question" : "questions"}.`}
           </p>

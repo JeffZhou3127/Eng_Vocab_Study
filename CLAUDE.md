@@ -29,7 +29,7 @@ All routes use query params. `/?set=<slug>&method=<method>` opens the review-met
   - Ratings come from [src/data/recallRatings.js](src/data/recallRatings.js): Don't remember (←), Close and Remembered (→), colored by the `--rating-*` variables. They're disabled until the card is flipped.
   - `requeueCard` puts Don't remember and Close cards back at a random later spot. Results count only each card's first rating.
   - Each "Test on" field keeps its own session while the page is open. Practice Again restarts only the current field.
-- **Context** (`/context`): a quiz of a chosen length (from [src/data/contextQuiz.js](src/data/contextQuiz.js)). Lengths the set can't fill are disabled.
+- **Context** (`/context`): a quiz of a chosen length (from [src/data/contextQuiz.js](src/data/contextQuiz.js)). The length is picked with a stepper: the number in the middle, with arrows that step through the lengths by 5. An arrow is disabled when the next length is past 5 or beyond what the set can fill.
   - `buildQuestionPools` / `buildQuiz` in [src/utils/contextQuiz.js](src/utils/contextQuiz.js) use five question types: usage (Yes/No), fill in the blank, synonym/antonym, roots and definitions. Each type aims for ~100+ distinct questions per set.
   - `buildQuiz` rotates through the types and prefers words not asked yet. Typeable questions are typed about half the time.
   - `gradeResponse` ignores case, hyphens and quotes.
@@ -38,6 +38,9 @@ All routes use query params. `/?set=<slug>&method=<method>` opens the review-met
   - Example sentences live in [src/data/contextSentences.js](src/data/contextSentences.js), per set and word, as `correct` / `incorrect` lists with the word in `[brackets]` (about 7 correct and 6 incorrect each).
     - Correct sentences must use the word's exact spelling.
     - Words without sentences skip all sentence-based questions, so a new set needs sentences.
+    - Vocab Lists 1-6's sentences are in [src/data/contextSentencesLists1-6.js](src/data/contextSentencesLists1-6.js). Its List 5 words reuse Vocab List 5's sentences.
+    - A word with several `senses` writes each correct sentence as `{ sense, text }` (numbered as in the CSV). Definition questions are asked per sense, and in-sentence ones offer the word's other senses as wrong options.
+  - The setup note lists only the question types the set has. Vocab Lists 1-6 has no synonym or root questions.
 - **Exam** (`/exam`): one form, split into `ExamSection`s. Sections a set can't fill are left out, and the rest are renumbered.
   1. **Matching** (`ExamMatching`, `buildMatchingRows` in [src/utils/examMatching.js](src/utils/examMatching.js)): each row has a Word `Combobox` and a Part of speech `<select>`. The options are the list in [src/data/exam.js](src/data/exam.js) plus any part of speech the set uses.
   2. **Roots** (`ExamRoots`, `buildRootQuestions` in [src/utils/examRoots.js](src/utils/examRoots.js)): up to `ROOTS_QUESTION_COUNT` typed questions, root → meaning or the reverse. A close answer (`CLOSE_SIMILARITY`) counts as correct.

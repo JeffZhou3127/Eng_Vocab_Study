@@ -1,3 +1,5 @@
+import { vocabLists1To6Sentences } from "./contextSentencesLists1-6.js";
+
 // Example sentences for the Context quiz, keyed by study set slug and then by
 // the word as written in the CSV. The vocab word in each sentence is wrapped
 // in [brackets].
@@ -9,6 +11,8 @@
 // Aim for about 7 correct and 6 incorrect sentences per word, so each question
 // type has around 100 questions. Words with no entry are left out of the
 // sentence-based questions.
+// A word with several senses (see parseAllVocabCsv) writes each correct
+// sentence as { sense, text }, with the sense numbered as in the CSV.
 export const contextSentences = {
   Vocab_List_5: {
     Facetious: {
@@ -297,6 +301,16 @@ export const contextSentences = {
       ],
     },
   },
+};
+
+// Vocab Lists 1-6 spells its words in lowercase. Its List 5 words reuse Vocab
+// List 5's sentences.
+const withLowercaseWords = (sentences) =>
+  Object.fromEntries(Object.entries(sentences).map(([word, value]) => [word.toLowerCase(), value]));
+
+contextSentences["Vocab_Lists_1-6"] = {
+  ...withLowercaseWords(contextSentences.Vocab_List_5),
+  ...vocabLists1To6Sentences,
 };
 
 // The sentences for one word of a set, or null if it has none.
