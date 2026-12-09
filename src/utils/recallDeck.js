@@ -1,4 +1,4 @@
-import { getRecallField } from "../data/recallFields.js";
+import { getRecallField, recallFields } from "../data/recallFields.js";
 import { shuffle } from "./shuffle.js";
 
 const cleanRootName = (text) =>
@@ -58,11 +58,22 @@ const rootCards = (words) => {
   );
 };
 
-// One card per word that has an answer for the field.
+// The "Test on" fields at least one word has an answer for.
+export const availableRecallFields = (words) =>
+  recallFields.filter((field) => words.some((entry) => hasValue(entry[field.key])));
+
+// One card per word that has an answer for the field. A word with several
+// senses also gets `parts`, its answer for each sense, shown as a numbered list.
 const wordCards = (words, fieldKey) =>
   words
     .filter((entry) => hasValue(entry[fieldKey]))
-    .map((entry) => ({ id: `word:${entry.word}`, term: entry.word, termKind: "word", value: entry[fieldKey] }));
+    .map((entry) => ({
+      id: `word:${entry.word}`,
+      term: entry.word,
+      termKind: "word",
+      value: entry[fieldKey],
+      parts: entry.senses?.length > 1 ? entry.senses.map((sense) => sense[fieldKey]) : undefined,
+    }));
 
 // Returns a copy of `deck` with the card at `index` placed again at a random
 // later spot, never directly after `index` unless it is the last card.

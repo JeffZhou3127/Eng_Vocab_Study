@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { useSelector } from "react-redux";
 import BackButton from "../../components/common/BackButton/BackButton.jsx";
 import Flashcard from "../../components/recall/Flashcard/Flashcard.jsx";
+import RecallListPicker from "../../components/recall/RecallListPicker/RecallListPicker.jsx";
 import RecallResults from "../../components/recall/RecallResults/RecallResults.jsx";
 import { getStudySetBySlug } from "../../data/studySets.js";
-import { recallFields, getRecallField, DEFAULT_RECALL_FIELD } from "../../data/recallFields.js";
+import { getRecallField, DEFAULT_RECALL_FIELD } from "../../data/recallFields.js";
 import { recallRatings } from "../../data/recallRatings.js";
 import { selectVocabSet } from "../../store/vocabSlice.js";
-import { buildDeck, requeueCard } from "../../utils/recallDeck.js";
+import { availableRecallFields, buildDeck, requeueCard } from "../../utils/recallDeck.js";
 import { getSetColor } from "../../utils/setColor.js";
 import "./Recall.css";
 
@@ -22,6 +23,7 @@ const FLASH_MS = 450;
 // Flashcard review of a study set. The set comes from ?set=<slug>.
 const Recall = () => {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const slug = searchParams.get("set");
   const studySet = getStudySetBySlug(slug);
   const vocabSet = useSelector(selectVocabSet(slug));
@@ -30,20 +32,41 @@ const Recall = () => {
   const color = studySet ? getSetColor(studySet.id) : undefined;
   const backTo = studySet ? `/?set=${encodeURIComponent(studySet.slug)}&method=recall` : "/";
 
+  // Combined sets split their words into lists (`list`). Their lists are
+  // chosen in a popup before the first card, and can be changed later.
+  const listCounts = {};
+  words.forEach((entry) => {
+    if (entry.list) listCounts[entry.list] = (listCounts[entry.list] ?? 0) + 1;
+  });
+  const lists = Object.keys(listCounts);
+  const hasLists = lists.length > 1;
+
+  // null until the lists are picked (always null for sets without lists).
+  const [selectedLists, setSelectedLists] = useState(null);
+  const [pickerOpen, setPickerOpen] = useState(hasLists);
+  const studyWords = selectedLists ? words.filter((entry) => selectedLists.includes(entry.list)) : words;
+
+  // Only the fields the set has answers for, e.g. no Roots for a set without roots.
+  const fields = availableRecallFields(words);
+  const defaultField = fields.some((item) => item.key === DEFAULT_RECALL_FIELD) ? DEFAULT_RECALL_FIELD : fields[0]?.key;
+
   // A fresh session for a field: a shuffled deck, the current position in it
   // and how each card was rated (keyed by card id).
-  const newSession = (key) => ({ deck: buildDeck(words, key), position: 0, ratings: {} });
+  const newSession = (key, from = studyWords) => ({ deck: buildDeck(from, key), position: 0, ratings: {} });
 
-  const [fieldKey, setFieldKey] = useState(DEFAULT_RECALL_FIELD);
-  // One session per "Test on" field, so switching fields keeps each one's progress.
-  const [sessions, setSessions] = useState(() => ({ [DEFAULT_RECALL_FIELD]: newSession(DEFAULT_RECALL_FIELD) }));
+  const [fieldKey, setFieldKey] = useState(defaultField);
+  // One session per "Test on" field, so switching fields keeps each one's
+  // progress. Empty until the lists are picked.
+  const [sessions, setSessions] = useState(() => (hasLists ? {} : { [defaultField]: newSession(defaultField) }));
   const [flipped, setFlipped] = useState(false);
   // Key of the rating whose color the card is flashing before it advances.
   const [flash, setFlash] = useState(null);
 
   const field = getRecallField(fieldKey);
-  const { deck, position, ratings } = sessions[fieldKey];
+  const { deck, position, ratings } = sessions[fieldKey] ?? { deck: [], position: 0, ratings: {} };
   const card = deck[position];
+  // Nothing to study until a combined set's lists are picked.
+  const ready = !hasLists || selectedLists !== null;
   const finished = deck.length > 0 && position >= deck.length;
 
   // Updates the current field's session only.
@@ -99,7 +122,7 @@ const Recall = () => {
   // keys rate it. preventDefault stops the page from scrolling and a focused
   // button from being pressed.
   useEffect(() => {
-    if (!card) return undefined;
+    if (!card || pickerOpen) return undefined;
 
     const handleKeyDown = (event) => {
       if (isTypingTarget(event.target)) return;
@@ -124,7 +147,18 @@ const Recall = () => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
     };
-  }, [card, flash, rate]);
+  }, [card, flash, rate, pickerOpen]);
+
+  // Starts over on the picked lists. Every field's progress is dropped,
+  // since its deck was built from the old lists.
+  const confirmLists = (picked) => {
+    const picks = words.filter((entry) => picked.includes(entry.list));
+    setSelectedLists(picked);
+    setSessions({ [fieldKey]: newSession(fieldKey, picks) });
+    setPickerOpen(false);
+    setFlipped(false);
+    setFlash(null);
+  };
 
   // Switches fields, resuming where that field was left (or starting it).
   const selectField = (key) => {
@@ -149,17 +183,26 @@ const Recall = () => {
         </h1>
         <p className="recall__subtitle">
           <span className="recall__method">Recall</span>
-          {words.length} {words.length === 1 ? "word" : "words"}
+          {studyWords.length} {studyWords.length === 1 ? "word" : "words"}
         </p>
       </header>
-      {words.length > 0 ? (
+      {pickerOpen && (
+        <RecallListPicker
+          lists={lists}
+          counts={listCounts}
+          initialSelected={selectedLists ?? lists}
+          onConfirm={confirmLists}
+          onCancel={() => (selectedLists ? setPickerOpen(false) : navigate(backTo))}
+        />
+      )}
+      {!ready ? null : words.length > 0 ? (
         <>
           <div className="recall__toolbar">
             <div className="recall__fields" role="radiogroup" aria-label="Test on">
               <span className="recall__fields-label" aria-hidden="true">
                 Test on
               </span>
-              {recallFields.map((item) => (
+              {fields.map((item) => (
                 <button
                   key={item.key}
                   type="button"
@@ -172,6 +215,14 @@ const Recall = () => {
                 </button>
               ))}
             </div>
+            {hasLists && (
+              <button type="button" className="recall__lists" onClick={() => setPickerOpen(true)}>
+                {selectedLists.length === lists.length
+                  ? "All lists"
+                  : `${selectedLists.length} of ${lists.length} lists`}
+                <span className="recall__lists-action">Change</span>
+              </button>
+            )}
           </div>
           {finished ? (
             <RecallResults

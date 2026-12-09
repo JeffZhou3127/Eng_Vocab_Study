@@ -125,6 +125,15 @@
   line-height: 1.5;
 }
 
+.flashcard__parts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.4em;
+  text-align: left;
+}
+
 .flashcard__prompt {
   display: flex;
   justify-content: center;
