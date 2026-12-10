@@ -1,6 +1,6 @@
 /* No overflow clipping here, so the word dropdowns can extend past the card. */
 .exam-story {
-  --table-color: var(--set-color, var(--accent));
+  --table-color: var(--method-color, var(--set-color, var(--accent)));
   padding: 22px clamp(18px, 3vw, 32px) 26px;
   background: var(--card-bg);
   border: 1px solid var(--card-border);

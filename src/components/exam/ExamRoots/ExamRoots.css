@@ -1,5 +1,5 @@
 .exam-roots {
-  --table-color: var(--set-color, var(--accent));
+  --table-color: var(--method-color, var(--set-color, var(--accent)));
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-top: 10px solid var(--table-color);

@@ -4,7 +4,6 @@ import Learn from "./views/Learn/Learn.jsx";
 import Recall from "./views/Recall/Recall.jsx";
 import Context from "./views/Context/Context.jsx";
 import Exam from "./views/Exam/Exam.jsx";
-import "./App.css";
 
 const App = () => {
   return (

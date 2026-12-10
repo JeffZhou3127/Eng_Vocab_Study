@@ -2,6 +2,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import StudySetCards from "../../components/studySets/StudySetCards/StudySetCards.jsx";
 import ReviewMethodModal from "../../components/reviewMethods/ReviewMethodModal/ReviewMethodModal.jsx";
 import { studySets, getStudySetBySlug } from "../../data/studySets.js";
+import { courses } from "../../data/courses.js";
 import { getSetColor } from "../../utils/setColor.js";
 import "./Homepage.css";
 
@@ -43,11 +44,19 @@ const Homepage = () => {
             title={set.title}
             description={set.description}
             author={set.author}
+            course={set.course}
             color={getSetColor(set.id)}
             disabled={set.disabled}
             onClick={() => openSet(set)}
           />
         ))}
+        <StudySetCards
+          title="Bio Midterms"
+          description="Coming soon"
+          course={courses.coreBiologyAcc}
+          color={getSetColor(studySets.length + 1)}
+          disabled
+        />
       </div>
       <footer className="homepage__footer">
         <p className="homepage__request">

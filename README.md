@@ -57,7 +57,9 @@ Degenerate,1. verb; 2. noun,1. To become worse; 2. Somebody immoral
 - A divider row such as `Vocabulary List 1,,` starts a new list.
 - For a word with several meanings, number both cells the same way (`1. ...; 2. ...`).
 
-To show the set on the homepage, add an entry for it in `src/data/studySets.js` with that slug, a title, a description and an author. Set `disabled: true` to show it grayed out and unclickable.
+To show the set on the homepage, add an entry for it in `src/data/studySets.js` with a unique `id`, that slug, a title, a description, a `course` from `src/data/courses.js` and, optionally, an author. Set `disabled: true` to show it grayed out and unclickable.
+
+For a new course, add it to `src/data/courses.js` with a name and a color, and define that color as a `--course-…` variable in `src/index.css` for both light and dark mode.
 
 Some features need extra content written for each set:
 
