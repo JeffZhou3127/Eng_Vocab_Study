@@ -98,7 +98,7 @@ No test runner is set up. If tests are needed, use Vitest (not installed).
 - Class names follow BEM, prefixed with the component or view name (e.g. `study-set-card__title`).
 - Colored elements read a custom property set through inline `style`:
   - `--set-color` comes from `getSetColor(id)` in [src/utils/setColor.js](src/utils/setColor.js) (`--set-color-0`…`9`).
-  - `--method-color` uses `--method-learn`/`-recall`/`-context`/`-exam`. Each mode's accents use it, Learn's `vocab/` components included (`--set-color` is their fallback).
+  - `--method-color` uses `--method-learn`/`-recall`/`-context`/`-exam`. Each mode's accents use it, Learn's `vocab/` components and the Exam section tables included (`--set-color` is their fallback).
   - Tints use `color-mix()`, and text on colored fills uses `--on-color`.
 - Icons are single-color SVGs in `src/assets/icons/`, imported as URLs and painted with a CSS `mask` plus `background-color` (see `ReviewMethodCard`).
 - Popups are a native `<dialog>` opened with `showModal()`, with `::backdrop` using `--overlay` and a blur (see `ReviewMethodModal`).
