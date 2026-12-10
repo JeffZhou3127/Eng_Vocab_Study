@@ -43,6 +43,7 @@ const Homepage = () => {
             title={set.title}
             description={set.description}
             author={set.author}
+            course={set.course}
             color={getSetColor(set.id)}
             disabled={set.disabled}
             onClick={() => openSet(set)}
