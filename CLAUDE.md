@@ -9,7 +9,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Study sets
 
 - Metadata lives in [src/data/studySets.js](src/data/studySets.js) (`id`, `slug`, `title`, `description`, `author`, `course`, optional `disabled`). `slug` is both the CSV file name and the set's key in Redux.
-- `Homepage` renders a `StudySetCards` card per set. A `disabled` card is grayed out, can't be clicked or focused, and `?set=` for it doesn't open the popup. No set is disabled right now.
+- `course` is an entry of `courses` in [src/data/courses.js](src/data/courses.js), a `{ name, color }` object. Each course's `color` is its own `--course-*` variable in `index.css` (light and dark), independent of the set color.
+- `Homepage` renders a `StudySetCards` card per set. A `disabled` card is grayed out, can't be clicked or focused, and `?set=` for it doesn't open the popup. After the sets, `Homepage` also renders a hardcoded disabled "Bio Midterms" placeholder card (no author, not in `studySets.js`). `StudySetCards` always shows `course` and shows the author line only when `author` is given.
 - "Vocab Lists 1-6" (`Vocab_Lists_1-6`) matches [allVocab/Vocab_Lists_1-6.csv](src/assets/studySets/allVocab/Vocab_Lists_1-6.csv). It has definitions only (no roots, synonyms, antonyms, sentences or stories).
 
 ### Routes
@@ -102,7 +103,7 @@ No test runner is set up. If tests are needed, use Vitest (not installed).
   - Tints use `color-mix()`, and text on colored fills uses `--on-color`.
 - Icons are single-color SVGs in `src/assets/icons/`, imported as URLs and painted with a CSS `mask` plus `background-color` (see `ReviewMethodCard`).
 - Popups are a native `<dialog>` opened with `showModal()`, with `::backdrop` using `--overlay` and a blur (see `ReviewMethodModal`).
-- `StudySetCards` cards are fixed 264px squares, with the title clamped to 2 lines, the description to 3 and the author to 1. Under the title, a pill tinted with the set color shows `course` (the class the set is for).
+- `StudySetCards` cards are fixed 264px squares, with the title clamped to 2 lines, the description to 3 and the author to 1. Under the title, a pill tinted with the course's color (`--course-color`, set inline) shows the course name (the class the set is for).
 
 ## Stack notes
 

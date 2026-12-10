@@ -32,6 +32,10 @@
   --method-context: #9150d0;
   --method-exam: #d9a400;
 
+  /* Course pill colors on study set cards (see src/data/courses.js). */
+  --course-english-9-acc: #e0565b;
+  --course-core-biology-acc: #2e9e5b;
+
   /* Synonym/antonym chips in the vocab table. */
   --chip-synonym: #22a06b;
   --chip-antonym: #e5484d;
@@ -79,6 +83,9 @@
     --method-recall: #4cc98f;
     --method-context: #b989f2;
     --method-exam: #f5c542;
+
+    --course-english-9-acc: #ff7b80;
+    --course-core-biology-acc: #5fd38a;
 
     --chip-synonym: #4cc98f;
     --chip-antonym: #ff6b6f;
