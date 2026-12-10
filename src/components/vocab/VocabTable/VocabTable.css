@@ -1,6 +1,5 @@
 .vocab-table {
   --table-color: var(--method-color, var(--set-color, var(--accent)));
-  container-type: inline-size;
 }
 
 /* The table's top while scrolling: 16px of page background (level with the
@@ -74,16 +73,15 @@
   box-shadow: var(--shadow);
 }
 
-/* 900px table + the frame's 2px of side borders */
-@container (width < 902px) {
-  .vocab-table__frame {
-    overflow-x: auto;
-  }
+/* Set by VocabTable when the table is wider than the frame. */
+.vocab-table--scroll .vocab-table__frame {
+  overflow-x: auto;
 }
 
 .vocab-table__table {
+  /* No fixed minimum: the cells' own min-widths decide when it's too wide,
+     so with columns hidden it doesn't scroll just to show empty space. */
   width: 100%;
-  min-width: 900px;
   border-collapse: collapse;
   font-size: 0.95rem;
   line-height: 1.5;
@@ -109,14 +107,12 @@
   white-space: nowrap;
 }
 
-/* After the rule above, so it wins. Relative keeps the column menu anchored. */
-@container (width < 902px) {
-  .vocab-table__table thead th,
-  .vocab-table__table thead td {
-    position: relative;
-    top: 0;
-    translate: 0 var(--head-offset, 0px);
-  }
+/* VocabTable sets --head-offset to keep the header under the cover. */
+.vocab-table--scroll .vocab-table__table thead th,
+.vocab-table--scroll .vocab-table__table thead td {
+  position: relative;
+  top: 0;
+  translate: 0 var(--head-offset, 0px);
 }
 
 /* Room for the ⋮ column menu at the header's right end. */
