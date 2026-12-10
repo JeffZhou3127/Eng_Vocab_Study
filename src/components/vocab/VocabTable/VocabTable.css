@@ -1,6 +1,5 @@
 .vocab-table {
   --table-color: var(--method-color, var(--set-color, var(--accent)));
-  container-type: inline-size;
 }
 
 /* The table's top while scrolling: 16px of page background (level with the
@@ -30,9 +29,41 @@
   border-radius: 14px 14px 0 0;
 }
 
+/* A strip laid over the header (taking no space) that sticks just like it,
+   holding the ⋮ column menu at its right end. Being outside the frame, it
+   doesn't scroll sideways with the table: the headings slide under it. */
+.vocab-table__menu {
+  position: sticky;
+  top: 26px;
+  z-index: 2;
+  height: var(--head-height, 50px);
+  margin-bottom: calc(-1 * var(--head-height, 50px));
+  pointer-events: none;
+}
+
+/* The header's own color, fading in on the left, so headings sliding under
+   the button don't show through. Stops above the header's bottom rule. It
+   covers the frame's right border and draws its own, as a seam between the
+   two could let a sliver of heading text through at fractional zoom. */
+.vocab-table__menu-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 2px;
+  width: 64px;
+  border-right: 1px solid var(--card-border);
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in srgb, var(--table-color) 14%, var(--card-bg)) 16px
+  );
+  pointer-events: auto;
+}
+
 /* The frame clips rather than scrolls, so the header can stick to the page.
-   Only when the table is wider than the space does the frame scroll sideways,
-   and then nothing sticks. */
+   Only when the table is wider than the space does the frame scroll sideways;
+   then the header can't stick (the frame would be its scroll container), so
+   VocabTable moves it down by --head-offset as the page scrolls instead. */
 .vocab-table__frame {
   overflow-x: clip;
   background: var(--card-bg);
@@ -42,20 +73,15 @@
   box-shadow: var(--shadow);
 }
 
-/* 900px table + the frame's 2px of side borders */
-@container (width < 902px) {
-  .vocab-table__cover {
-    position: relative;
-  }
-
-  .vocab-table__frame {
-    overflow-x: auto;
-  }
+/* Set by VocabTable when the table is wider than the frame. */
+.vocab-table--scroll .vocab-table__frame {
+  overflow-x: auto;
 }
 
 .vocab-table__table {
+  /* No fixed minimum: the cells' own min-widths decide when it's too wide,
+     so with columns hidden it doesn't scroll just to show empty space. */
   width: 100%;
-  min-width: 900px;
   border-collapse: collapse;
   font-size: 0.95rem;
   line-height: 1.5;
@@ -79,6 +105,14 @@
   /* A shadow, not a border: collapsed borders stay behind when the row sticks. */
   box-shadow: inset 0 -2px color-mix(in srgb, var(--table-color) 45%, var(--card-bg));
   white-space: nowrap;
+}
+
+/* VocabTable sets --head-offset to keep the header under the cover. */
+.vocab-table--scroll .vocab-table__table thead th,
+.vocab-table--scroll .vocab-table__table thead td {
+  position: relative;
+  top: 0;
+  translate: 0 var(--head-offset, 0px);
 }
 
 /* Room for the ⋮ column menu at the header's right end. */
