@@ -22,6 +22,7 @@ const getSenses = (entry) =>
 // the header hides or shows columns (all but # and Word).
 const VocabTable = ({ words, filter = () => true }) => {
   const [hidden, setHidden] = useState(() => new Set());
+  const rootRef = useRef(null);
   const coverRef = useRef(null);
   const frameRef = useRef(null);
   const headRef = useRef(null);
@@ -32,11 +33,14 @@ const VocabTable = ({ words, filter = () => true }) => {
   // page scrolls, but never past the table's last row. When the table fits,
   // CSS sticky does the job and the offset stays 0.
   useEffect(() => {
+    const root = rootRef.current;
     const cover = coverRef.current;
     const frame = frameRef.current;
     const head = headRef.current;
 
     const update = () => {
+      // The ⋮ menu's strip matches the header's height.
+      root.style.setProperty("--head-height", `${head.offsetHeight}px`);
       let offset = 0;
       if (getComputedStyle(frame).overflowX !== "clip") {
         const maxOffset = head.parentElement.offsetHeight - head.offsetHeight;
@@ -86,8 +90,15 @@ const VocabTable = ({ words, filter = () => true }) => {
   };
 
   return (
-    <div className="vocab-table">
+    <div ref={rootRef} className="vocab-table">
       <div ref={coverRef} className="vocab-table__cover" aria-hidden="true" />
+      {/* Outside the frame, so it stays at the header's right end even when
+          the table scrolls sideways. */}
+      <div className="vocab-table__menu">
+        <div className="vocab-table__menu-bar">
+          <ColumnMenu columns={menuColumns} hidden={hidden} onToggle={toggleColumn} />
+        </div>
+      </div>
       <div ref={frameRef} className="vocab-table__frame">
         <table className="vocab-table__table">
           <thead ref={headRef}>
@@ -99,15 +110,10 @@ const VocabTable = ({ words, filter = () => true }) => {
                 return (
                   <th key={column.key} scope="col" className={classes || undefined}>
                     {column.label}
-                    {last && <ColumnMenu columns={menuColumns} hidden={hidden} onToggle={toggleColumn} />}
                   </th>
                 );
               })}
-              {filler && (
-                <td className="vocab-table__filler vocab-table__last-head">
-                  <ColumnMenu columns={menuColumns} hidden={hidden} onToggle={toggleColumn} />
-                </td>
-              )}
+              {filler && <td className="vocab-table__filler vocab-table__last-head" />}
             </tr>
           </thead>
           {visible.map(({ entry, index }, visibleIndex) => {
