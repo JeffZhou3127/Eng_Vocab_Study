@@ -31,8 +31,9 @@
 }
 
 /* The frame clips rather than scrolls, so the header can stick to the page.
-   Only when the table is wider than the space does the frame scroll sideways,
-   and then nothing sticks. */
+   Only when the table is wider than the space does the frame scroll sideways;
+   then the header can't stick (the frame would be its scroll container), so
+   VocabTable moves it down by --head-offset as the page scrolls instead. */
 .vocab-table__frame {
   overflow-x: clip;
   background: var(--card-bg);
@@ -44,10 +45,6 @@
 
 /* 900px table + the frame's 2px of side borders */
 @container (width < 902px) {
-  .vocab-table__cover {
-    position: relative;
-  }
-
   .vocab-table__frame {
     overflow-x: auto;
   }
@@ -79,6 +76,16 @@
   /* A shadow, not a border: collapsed borders stay behind when the row sticks. */
   box-shadow: inset 0 -2px color-mix(in srgb, var(--table-color) 45%, var(--card-bg));
   white-space: nowrap;
+}
+
+/* After the rule above, so it wins. Relative keeps the column menu anchored. */
+@container (width < 902px) {
+  .vocab-table__table thead th,
+  .vocab-table__table thead td {
+    position: relative;
+    top: 0;
+    translate: 0 var(--head-offset, 0px);
+  }
 }
 
 /* Room for the ⋮ column menu at the header's right end. */

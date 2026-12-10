@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import ColumnMenu from "../ColumnMenu/ColumnMenu.jsx";
 import WordChips from "../WordChips/WordChips.jsx";
 import "./VocabTable.css";
@@ -22,6 +22,40 @@ const getSenses = (entry) =>
 // the header hides or shows columns (all but # and Word).
 const VocabTable = ({ words, filter = () => true }) => {
   const [hidden, setHidden] = useState(() => new Set());
+  const coverRef = useRef(null);
+  const frameRef = useRef(null);
+  const headRef = useRef(null);
+
+  // When the frame scrolls sideways (the table doesn't fit), it is the
+  // header's scroll container, so `position: sticky` can't hold the header to
+  // the page. Instead, move the header down just under the sticky cover as the
+  // page scrolls, but never past the table's last row. When the table fits,
+  // CSS sticky does the job and the offset stays 0.
+  useEffect(() => {
+    const cover = coverRef.current;
+    const frame = frameRef.current;
+    const head = headRef.current;
+
+    const update = () => {
+      let offset = 0;
+      if (getComputedStyle(frame).overflowX !== "clip") {
+        const maxOffset = head.parentElement.offsetHeight - head.offsetHeight;
+        offset = Math.min(Math.max(cover.offsetHeight - frame.getBoundingClientRect().top, 0), maxOffset);
+      }
+      head.style.setProperty("--head-offset", `${offset}px`);
+    };
+
+    update();
+    const resizeObserver = new ResizeObserver(update);
+    resizeObserver.observe(frame);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
   const columns = [
     { key: "number", label: "#", menuLabel: "Number", className: "vocab-table__number", locked: true },
     { key: "word", label: "Word", locked: true },
@@ -53,10 +87,10 @@ const VocabTable = ({ words, filter = () => true }) => {
 
   return (
     <div className="vocab-table">
-      <div className="vocab-table__cover" aria-hidden="true" />
-      <div className="vocab-table__frame">
+      <div ref={coverRef} className="vocab-table__cover" aria-hidden="true" />
+      <div ref={frameRef} className="vocab-table__frame">
         <table className="vocab-table__table">
-          <thead>
+          <thead ref={headRef}>
             <tr>
               {shownColumns.map((column, columnIndex) => {
                 const last = !filler && columnIndex === shownColumns.length - 1;
