@@ -21,7 +21,7 @@ const StudySetCards = ({ title, description, author, course, color, disabled = f
       <h3 className="study-set-card__title">{title}</h3>
       <p className="study-set-card__course">📚 {course.name}</p>
       <p className="study-set-card__description">{description}</p>
-      {author && <p className="study-set-card__author">✏️ Created by {author}</p>}
+      {author && <p className="study-set-card__author">✏️ By {author}</p>}
     </div>
   );
 };

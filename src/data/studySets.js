@@ -20,6 +20,14 @@ export const studySets = [
     author: "Jeff Zhou",
     course: courses.english9Acc,
   },
+  {
+    id: 3,
+    slug: "Bio_Midterms",
+    title: "Bio Midterms",
+    description: "Coming soon",
+    author: "Jeff Zhou and Majd Najat",
+    course: courses.coreBiologyAcc,
+  },
 ];
 
 export const getStudySetBySlug = (slug) => studySets.find((set) => set.slug === slug);

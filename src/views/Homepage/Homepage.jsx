@@ -50,13 +50,6 @@ const Homepage = () => {
             onClick={() => openSet(set)}
           />
         ))}
-        <StudySetCards
-          title="Bio Midterms"
-          description="Coming soon"
-          course={courses.coreBiologyAcc}
-          color={getSetColor(studySets.length + 1)}
-          disabled
-        />
       </div>
       <footer className="homepage__footer">
         <p className="homepage__request">
