@@ -1,12 +1,23 @@
 /* Browser-style tabs, meant to sit right on top of a --folder-bg panel. The
    selected tab is the panel's color, rounded on top, and flares out into
    the panel at the bottom on both sides; the others are see-through, split
-   by thin dividers. The strip's side padding leaves room for the flares. */
+   by thin dividers. The strip's side padding leaves room for the flares.
+   A flush side (--flush-start / --flush-end) has no padding: its end tab
+   lines up with the panel's edge, and a selected end tab drops the flare
+   there, so its side runs straight into the panel's edge. */
 .set-tabs {
   --tab-radius: 10px;
   display: flex;
   align-items: stretch;
   padding-inline: var(--tab-radius);
+}
+
+.set-tabs--flush-start {
+  padding-left: 0;
+}
+
+.set-tabs--flush-end {
+  padding-right: 0;
 }
 
 .set-tabs__tab {
@@ -19,7 +30,9 @@
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--text-muted);
-  white-space: nowrap;
+  min-width: 0;
+  line-height: 1.2;
+  text-align: center;
   background: none;
   border: none;
   border-radius: var(--tab-radius) var(--tab-radius) 0 0;
@@ -72,6 +85,19 @@
   );
 }
 
+.set-tabs--flush-start .set-tabs__tab--selected:first-of-type::before,
+.set-tabs--flush-end .set-tabs__tab--selected:last-of-type::after {
+  display: none;
+}
+
+/* Compact (short labels): the tabs share the strip's width equally, with
+   less side padding (the text keeps its size). */
+.set-tabs--compact .set-tabs__tab {
+  flex: 1 1 0;
+  min-width: min-content;
+  padding-inline: 8px;
+}
+
 /* The accent line under the selected tab's label. */
 .set-tabs__label {
   position: relative;
@@ -108,27 +134,4 @@
 .set-tabs__tab:hover + .set-tabs__divider,
 .set-tabs__divider:has(+ .set-tabs__tab:hover) {
   opacity: 0;
-}
-
-/* Narrow screens: the tabs share the strip's full width. */
-@media (max-width: 720px) {
-  .set-tabs__tab {
-    flex: 1;
-    padding-inline: 10px;
-  }
-}
-
-/* Phones: tighter tabs whose labels may wrap, so all four fit. */
-@media (max-width: 480px) {
-  .set-tabs {
-    --tab-radius: 8px;
-  }
-
-  .set-tabs__tab {
-    padding-inline: 4px;
-    font-size: 0.85rem;
-    line-height: 1.2;
-    white-space: normal;
-    text-align: center;
-  }
 }

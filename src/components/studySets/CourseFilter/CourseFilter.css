@@ -1,20 +1,26 @@
 /* The panel is placed against this box, so it lines up with the + button's
-   right edge (the box's last item). */
+   outer edge (the box's last item, or with --add-first its first). Never
+   wraps: the pills shrink to fit instead. */
 .course-filter {
   position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
 }
 
+/* One row. Each pill starts from zero and grows by an equal share, but never
+   past its own natural width (max-content); what a short pill doesn't use
+   goes to the longer ones. So when space runs out, the longest pill shortens
+   first, until the pills are all the same width. The "…" item takes its
+   width first, so it always fits. The row's natural width is still every
+   pill at full width. */
 .course-filter__pills {
+  flex: 0 1 auto;
   display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -22,13 +28,14 @@
 }
 
 .course-filter__pill {
+  flex: 1 1 0;
   display: flex;
   align-items: center;
   gap: 2px;
-  min-width: 0;
-  max-width: 100%;
-  padding: 4px 4px 4px 12px;
-  font-size: 0.85rem;
+  min-width: 44px;
+  max-width: max-content;
+  padding: 2px 3px 2px 10px;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--text);
   background: color-mix(in srgb, var(--course-color) 18%, var(--card-bg));
@@ -37,8 +44,28 @@
 }
 
 .course-filter__pill-name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Shown after the pills when there are more classes than pills. */
+.course-filter__more {
+  flex: none;
+  padding: 0 2px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.course-filter__hidden-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
@@ -46,10 +73,10 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   padding: 0;
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   line-height: 1;
   color: var(--text-muted);
   background: none;
@@ -66,21 +93,25 @@
 }
 
 .course-filter__none {
-  padding: 5px 0;
-  font-size: 0.85rem;
+  min-width: 0;
+  padding: 3px 0;
+  overflow: hidden;
+  font-size: 0.8rem;
   font-style: italic;
   color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .course-filter__add {
   flex: none;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   font-family: var(--font-heading);
-  font-size: 1.3rem;
+  font-size: 1.1rem;
   line-height: 1;
   color: var(--text-muted);
   background: var(--card-bg);
@@ -116,6 +147,17 @@
   border: 1px solid var(--card-border);
   border-radius: 12px;
   box-shadow: var(--shadow-raised);
+}
+
+/* + first: everything starts at the left, and the panel opens from there. */
+.course-filter--add-first,
+.course-filter--add-first .course-filter__pills {
+  justify-content: flex-start;
+}
+
+.course-filter--add-first .course-filter__panel {
+  right: auto;
+  left: 0;
 }
 
 .course-filter__header {
@@ -227,18 +269,4 @@
   margin: 4px 8px 6px;
   font-size: 0.9rem;
   color: var(--text-muted);
-}
-
-/* Narrow screens: the filter spans the page, so open the panel full width. */
-@media (max-width: 720px) {
-  .course-filter,
-  .course-filter__pills {
-    justify-content: flex-start;
-  }
-
-  .course-filter__panel {
-    left: 0;
-    width: auto;
-    max-width: 360px;
-  }
 }
