@@ -21,7 +21,7 @@ export const studySets = [
     id: 2,
     slug: "Vocab_Lists_1-6",
     title: "Vocab Lists 1-6",
-    description: "Practice all the Vocab Lists for midterms, definitions only",
+    description: "Practice all the Vocab Lists for midterms, definitions only.",
     course: courses.english9Acc,
     credits: [{ name: "Jeff Zhou", roles: ["Programmer", "Designer"] }],
   },
@@ -29,9 +29,9 @@ export const studySets = [
     id: 3,
     slug: "Bio_Midterms",
     title: "Bio Midterms",
-    description: "Coming soon",
-    author: "Jeff Zhou and Majd Najat",
+    description: "Study biology concepts from the Chemistry of Life to the Cycling of Matter.",
     course: courses.coreBiologyAcc,
+    credits: [{ name: "Jeff Zhou", roles: ["Programmer", "Designer"] }],
   },
 ];
 
