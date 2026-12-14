@@ -15,10 +15,136 @@
   color: var(--text-muted);
 }
 
+/* The smallest phones: drop the tagline so the sets come up sooner, and
+   give the title the space it left below. */
+@media (max-width: 343px) {
+  .homepage__title {
+    margin-bottom: 28px;
+  }
+
+  .homepage__description {
+    display: none;
+  }
+}
+
+/* The toolbar has three layouts, picked in Homepage (useToolbarLayout) by
+   what fits. The tabs always sit on its bottom edge, which is the panel's
+   top; whatever shares their row keeps a little space above that edge.
+   - Wide: search | class filter | tabs, all on one row.
+   - Medium: search across the top; tabs on the left below it, filter
+     right-aligned on their right.
+   - Narrow: search, then the filter (left-aligned), then the tabs. */
+.homepage__bar {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr) auto;
+  grid-template-areas: "search filter tabs";
+  align-items: end;
+  gap: 14px 20px;
+}
+
+.homepage__search {
+  grid-area: search;
+  margin-bottom: 12px;
+}
+
+.homepage__filter {
+  grid-area: filter;
+  justify-self: end;
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 12px;
+}
+
+.homepage__tabs {
+  grid-area: tabs;
+  min-width: 0;
+}
+
+.homepage__bar--medium {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "search search"
+    "tabs filter";
+}
+
+.homepage__bar--medium .homepage__search {
+  margin-bottom: 0;
+}
+
+/* Once the filter has a row of its own above the tabs, it starts at the
+   left, with its + first (CourseFilter's addFirst). Until then it stays
+   right-aligned, + last. */
+.homepage__bar--narrow .homepage__filter {
+  justify-self: start;
+}
+
+.homepage__bar--narrow {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "search"
+    "filter"
+    "tabs";
+}
+
+.homepage__bar--narrow .homepage__search,
+.homepage__bar--narrow .homepage__filter {
+  margin-bottom: 0;
+}
+
+/* Only applied for a moment while useToolbarLayout measures: every part at
+   its natural width (the search at its smallest, the pills on one line). */
+.homepage__bar--measure {
+  grid-template-columns: 220px max-content max-content;
+  width: max-content;
+}
+
+/* The panel the cards sit in, like a browser window's page under its tabs,
+   with a faint dot grid. No border, so the selected tab joins it seamlessly. */
+.homepage__folder {
+  padding: clamp(14px, 3vw, 28px);
+  background-color: var(--folder-bg);
+  background-image: radial-gradient(var(--folder-dot) 1.2px, transparent 1.6px);
+  background-size: 20px 20px;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+/* Square a top corner while the end tab above it is selected, so the tab's
+   side runs straight down the folder's edge. */
+.homepage__folder--square-start {
+  border-top-left-radius: 0;
+}
+
+.homepage__folder--square-end {
+  border-top-right-radius: 0;
+}
+
 .homepage__cards {
   display: flex;
   flex-wrap: wrap;
   gap: 28px;
+  min-height: 120px;
+}
+
+.homepage__empty {
+  margin: 0;
+  padding: 24px 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+@media (max-width: 600px) {
+  .homepage__cards {
+    justify-content: center;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .homepage__folder {
+    padding: 10px;
+  }
 }
 
 .homepage__footer {

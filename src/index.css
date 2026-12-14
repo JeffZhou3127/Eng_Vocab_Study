@@ -44,6 +44,12 @@
   --rating-close: #d9a400;
   --rating-remembered: #22a06b;
 
+  /* The homepage's set panel and its tabs: the panel, the dots on it and the
+     dividers between unselected tabs. */
+  --folder-bg: #e6ecf6;
+  --folder-dot: rgba(59, 125, 221, 0.16);
+  --folder-divider: #b7c1d3;
+
   --highlight: rgba(255, 196, 61, 0.55);
   --overlay: rgba(35, 38, 47, 0.45);
   --button-disabled-bg: #e4e1d8;
@@ -93,6 +99,10 @@
     --rating-forgot: #ff6b6f;
     --rating-close: #f5c542;
     --rating-remembered: #4cc98f;
+
+    --folder-bg: #262c3b;
+    --folder-dot: rgba(106, 163, 255, 0.12);
+    --folder-divider: #434c61;
 
     --highlight: rgba(255, 196, 61, 0.35);
     --overlay: rgba(0, 0, 0, 0.6);

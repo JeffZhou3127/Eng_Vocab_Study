@@ -1,0 +1,137 @@
+/* Browser-style tabs, meant to sit right on top of a --folder-bg panel. The
+   selected tab is the panel's color, rounded on top, and flares out into
+   the panel at the bottom on both sides; the others are see-through, split
+   by thin dividers. The strip's side padding leaves room for the flares.
+   A flush side (--flush-start / --flush-end) has no padding: its end tab
+   lines up with the panel's edge, and a selected end tab drops the flare
+   there, so its side runs straight into the panel's edge. */
+.set-tabs {
+  --tab-radius: 10px;
+  display: flex;
+  align-items: stretch;
+  padding-inline: var(--tab-radius);
+}
+
+.set-tabs--flush-start {
+  padding-left: 0;
+}
+
+.set-tabs--flush-end {
+  padding-right: 0;
+}
+
+.set-tabs__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 18px;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  min-width: 0;
+  line-height: 1.2;
+  text-align: center;
+  background: none;
+  border: none;
+  border-radius: var(--tab-radius) var(--tab-radius) 0 0;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.set-tabs__tab:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--folder-bg) 55%, transparent);
+}
+
+.set-tabs__tab--selected,
+.set-tabs__tab--selected:hover {
+  z-index: 1;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--folder-bg);
+}
+
+/* The flares: a square of the panel's color beside each bottom corner, with
+   a quarter circle cut out of its top outer corner. */
+.set-tabs__tab--selected::before,
+.set-tabs__tab--selected::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: var(--tab-radius);
+  height: var(--tab-radius);
+  pointer-events: none;
+}
+
+.set-tabs__tab--selected::before {
+  right: 100%;
+  background: radial-gradient(
+    circle at 0 0,
+    transparent calc(var(--tab-radius) - 0.5px),
+    var(--folder-bg) var(--tab-radius)
+  );
+}
+
+.set-tabs__tab--selected::after {
+  left: 100%;
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent calc(var(--tab-radius) - 0.5px),
+    var(--folder-bg) var(--tab-radius)
+  );
+}
+
+.set-tabs--flush-start .set-tabs__tab--selected:first-of-type::before,
+.set-tabs--flush-end .set-tabs__tab--selected:last-of-type::after {
+  display: none;
+}
+
+/* Compact (short labels): the tabs share the strip's width equally, with
+   less side padding (the text keeps its size). */
+.set-tabs--compact .set-tabs__tab {
+  flex: 1 1 0;
+  min-width: min-content;
+  padding-inline: 8px;
+}
+
+/* The accent line under the selected tab's label. */
+.set-tabs__label {
+  position: relative;
+}
+
+.set-tabs__tab--selected .set-tabs__label::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -5px;
+  left: 0;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.set-tabs__tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+.set-tabs__divider {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 18px;
+  background: var(--folder-divider);
+  transition: opacity 0.15s ease;
+}
+
+/* Like a browser, drop the divider beside the selected or hovered tab. */
+.set-tabs__tab--selected + .set-tabs__divider,
+.set-tabs__divider:has(+ .set-tabs__tab--selected),
+.set-tabs__tab:hover + .set-tabs__divider,
+.set-tabs__divider:has(+ .set-tabs__tab:hover) {
+  opacity: 0;
+}

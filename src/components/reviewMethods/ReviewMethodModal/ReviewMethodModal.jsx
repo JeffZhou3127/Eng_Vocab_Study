@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import ReviewMethodCard from "../ReviewMethodCard/ReviewMethodCard.jsx";
+import SetCredits from "../../studySets/SetCredits/SetCredits.jsx";
 import learnIcon from "../../../assets/icons/learn.svg";
 import recallIcon from "../../../assets/icons/recall.svg";
 import contextIcon from "../../../assets/icons/context.svg";
@@ -99,6 +100,9 @@ const ReviewMethodModal = ({ studySet, color, initialMethod, onClose, onStudy })
           ))}
         </div>
         <div className="review-method-modal__actions">
+          <div className="review-method-modal__credits">
+            <SetCredits credits={studySet.credits} />
+          </div>
           <button
             type="button"
             className="review-method-modal__study"
