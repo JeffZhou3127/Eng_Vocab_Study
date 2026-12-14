@@ -6,7 +6,7 @@ import CourseFilter from "../../components/studySets/CourseFilter/CourseFilter.j
 import SetTabs from "../../components/studySets/SetTabs/SetTabs.jsx";
 import ReviewMethodModal from "../../components/reviewMethods/ReviewMethodModal/ReviewMethodModal.jsx";
 import { studySets, getStudySetBySlug } from "../../data/studySets.js";
-import { courses, courseList } from "../../data/courses.js";
+import { courseList } from "../../data/courses.js";
 import { getSetColor } from "../../utils/setColor.js";
 import { matchesStudySetQuery } from "../../utils/studySetSearch.js";
 import "./Homepage.css";
@@ -29,19 +29,8 @@ const getSetTab = (set) => {
 
 const isInTab = (set, tab) => tab === "all" || getSetTab(set) === tab;
 
-// Every card on the homepage: the study sets, then a disabled placeholder for
-// a set that isn't ready yet.
-const homepageSets = [
-  ...studySets.map((set) => ({ ...set, key: set.slug, color: getSetColor(set.id) })),
-  {
-    key: "bio-midterms",
-    title: "Bio Midterms",
-    description: "Coming soon",
-    course: courses.coreBiologyAcc,
-    color: getSetColor(studySets.length + 1),
-    disabled: true,
-  },
-];
+// Every card on the homepage: one per study set.
+const homepageSets = studySets.map((set) => ({ ...set, key: set.slug, color: getSetColor(set.id) }));
 
 // At this screen width and below, the tabs show their short labels,
 // stretched across their own row (so the toolbar uses its narrow layout).
@@ -201,21 +190,6 @@ const Homepage = () => {
         No ads. Nothing locked behind a paywall. No login process required. Just an app designed to
         help you study.
       </p>
-<<<<<<< HEAD
-      <div className="homepage__cards">
-        {studySets.map((set) => (
-          <StudySetCards
-            key={set.id}
-            title={set.title}
-            description={set.description}
-            author={set.author}
-            course={set.course}
-            color={getSetColor(set.id)}
-            disabled={set.disabled}
-            onClick={() => openSet(set)}
-          />
-        ))}
-=======
       <div className="homepage__toolbar">
         <div ref={barRef} className={`homepage__bar homepage__bar--${layout}`}>
           <div className="homepage__search">
@@ -264,7 +238,6 @@ const Homepage = () => {
           ))}
           {visibleSets.length === 0 && <p className="homepage__empty">{emptyMessage}</p>}
         </div>
->>>>>>> 08d4c15155db06d3de869e47c46413b6c9606228
       </div>
       <footer className="homepage__footer">
         <p className="homepage__request">
