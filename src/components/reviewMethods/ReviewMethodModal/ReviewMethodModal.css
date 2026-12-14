@@ -88,10 +88,32 @@ html:has(.review-method-modal[open]) {
   gap: 16px;
 }
 
+/* Credits on the left, Study on the right. Opening the credits grows the row
+   downward; the Study button stays put at the top right. */
 .review-method-modal__actions {
   display: flex;
-  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 12px 20px;
   margin-top: 24px;
+}
+
+.review-method-modal__credits {
+  flex: 1 1 auto;
+  min-width: 0;
+  /* Centers the closed toggle on the Study button's height. */
+  padding-top: 9px;
+}
+
+/* Narrow popups: Study goes on top, full width, with the credits below. */
+@media (max-width: 480px) {
+  .review-method-modal__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .review-method-modal__credits {
+    padding-top: 0;
+  }
 }
 
 .review-method-modal__study {

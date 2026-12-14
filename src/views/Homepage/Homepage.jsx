@@ -240,7 +240,7 @@ const Homepage = () => {
               key={set.key}
               title={set.title}
               description={set.description}
-              author={set.author}
+              credits={set.credits}
               course={set.course}
               color={set.color}
               disabled={set.disabled}

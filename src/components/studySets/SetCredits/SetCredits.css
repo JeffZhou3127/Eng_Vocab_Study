@@ -1,0 +1,80 @@
+.set-credits {
+  --credits-color: var(--set-color, var(--accent));
+  min-width: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.set-credits__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 10px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  list-style: none;
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+/* Use our own arrow instead of the browser's marker. */
+.set-credits__toggle::-webkit-details-marker {
+  display: none;
+}
+
+.set-credits__toggle:hover,
+.set-credits[open] .set-credits__toggle {
+  color: var(--text);
+  background: color-mix(in srgb, var(--credits-color) 14%, transparent);
+}
+
+.set-credits__toggle:focus-visible {
+  outline: 3px solid var(--credits-color);
+  outline-offset: 2px;
+}
+
+/* Points right when closed, down when open. */
+.set-credits__arrow {
+  width: 9px;
+  height: 9px;
+  background-color: currentColor;
+  mask: url("../../../assets/icons/triangle.svg") center / contain no-repeat;
+  transition: rotate 0.15s ease;
+}
+
+.set-credits[open] .set-credits__arrow {
+  rotate: 90deg;
+}
+
+/* "Name Roles, Name Roles": each contributor is its own block, so a narrow
+   popup wraps between contributors rather than mid-entry. An entry wider
+   than the whole line still wraps inside itself. */
+.set-credits__list {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.3em;
+  margin: 8px 0 0;
+  padding: 0 10px;
+  line-height: 1.6;
+  list-style: none;
+}
+
+.set-credits__person {
+  min-width: 0;
+}
+
+.set-credits__name {
+  font-weight: 700;
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .set-credits__toggle,
+  .set-credits__arrow {
+    transition: none;
+  }
+}
