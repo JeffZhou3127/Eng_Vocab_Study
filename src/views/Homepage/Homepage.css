@@ -15,6 +15,18 @@
   color: var(--text-muted);
 }
 
+/* The smallest phones: drop the tagline so the sets come up sooner, and
+   give the title the space it left below. */
+@media (max-width: 343px) {
+  .homepage__title {
+    margin-bottom: 28px;
+  }
+
+  .homepage__description {
+    display: none;
+  }
+}
+
 /* The toolbar has three layouts, picked in Homepage (useToolbarLayout) by
    what fits. The tabs always sit on its bottom edge, which is the panel's
    top; whatever shares their row keeps a little space above that edge.
