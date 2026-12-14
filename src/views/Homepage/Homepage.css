@@ -31,9 +31,9 @@
    what fits. The tabs always sit on its bottom edge, which is the panel's
    top; whatever shares their row keeps a little space above that edge.
    - Wide: search | class filter | tabs, all on one row.
-   - Medium: search across the top; tabs on the left below it, filter to
-     their right.
-   - Narrow: search, then the filter, then the tabs. */
+   - Medium: search across the top; tabs on the left below it, filter
+     right-aligned on their right.
+   - Narrow: search, then the filter (left-aligned), then the tabs. */
 .homepage__bar {
   display: grid;
   grid-template-columns: minmax(220px, 300px) minmax(0, 1fr) auto;
@@ -71,9 +71,9 @@
   margin-bottom: 0;
 }
 
-/* Off the one-row layout, the filter starts at the left, with its + first
-   (CourseFilter's addFirst). */
-.homepage__bar--medium .homepage__filter,
+/* Once the filter has a row of its own above the tabs, it starts at the
+   left, with its + first (CourseFilter's addFirst). Until then it stays
+   right-aligned, + last. */
 .homepage__bar--narrow .homepage__filter {
   justify-self: start;
 }

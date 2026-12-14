@@ -70,7 +70,7 @@ const useMediaQuery = (query) => {
 
 // Picks the toolbar's layout from what fits in its width:
 // - "wide": search | class filter | tabs, on one row;
-// - "medium": search across the top, then tabs with the filter to their right;
+// - "medium": search across the top, then tabs with the filter right-aligned;
 // - "narrow": search, filter, tabs, each on its own row.
 // It measures each part at its natural width (pills unwrapped, search at its
 // minimum) by briefly switching the bar to its --measure layout, so the result
@@ -212,7 +212,7 @@ const Homepage = () => {
               shown={shownCourses}
               onToggle={toggleCourse}
               onSetAll={setAllCourses}
-              addFirst={layout !== "wide"}
+              addFirst={layout === "narrow"}
               maxPills={maxPills}
             />
           </div>
