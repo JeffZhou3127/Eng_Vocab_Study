@@ -1,6 +1,12 @@
+import { getCardContributors, joinNames } from "../../../utils/credits.js";
 import "./StudySetCards.css";
 
-const StudySetCards = ({ title, description, author, course, color, disabled = false, onClick }) => {
+// The "By …" line names the set's `credits` (all but previewExclusive ones),
+// cut short with an ellipsis if it doesn't fit: the Credits dropdown in the
+// review-method popup lists everyone in full.
+const StudySetCards = ({ title, description, credits, course, color, disabled = false, onClick }) => {
+  const contributors = getCardContributors(credits);
+
   const handleKeyDown = (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -21,7 +27,11 @@ const StudySetCards = ({ title, description, author, course, color, disabled = f
       <h3 className="study-set-card__title">{title}</h3>
       <p className="study-set-card__course">📚 {course.name}</p>
       <p className="study-set-card__description">{description}</p>
-      {author && <p className="study-set-card__author">✏️ Created by {author}</p>}
+      {contributors.length > 0 && (
+        <p className="study-set-card__author" title={`By ${joinNames(contributors)}`}>
+          ✏️ By {joinNames(contributors)}
+        </p>
+      )}
     </div>
   );
 };

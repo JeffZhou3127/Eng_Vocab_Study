@@ -1,5 +1,5 @@
 // Lowercases text and folds accents, so "cafe" finds "café".
-const normalize = (text) =>
+export const normalize = (text) =>
   String(text ?? "")
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
