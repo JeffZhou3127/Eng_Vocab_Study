@@ -47,6 +47,47 @@
   border-radius: 14px;
 }
 
+/* "Jump to" buttons, right after the search box when there are several
+   tables. */
+.learn__jump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.learn__jump-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.learn__jump-link {
+  padding: 6px 16px;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.learn__jump-link:hover {
+  color: var(--on-color);
+  background: var(--method-color);
+  border-color: var(--method-color);
+}
+
+.learn__jump-link:focus-visible {
+  outline: 3px solid var(--method-color);
+  outline-offset: 2px;
+}
+
+.learn__section {
+  scroll-margin-top: 8px;
+}
+
 /* Sets with typed words get one section per table, under its own heading. */
 .learn__section + .learn__section {
   margin-top: 40px;

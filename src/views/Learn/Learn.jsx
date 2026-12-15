@@ -87,7 +87,7 @@ const Learn = () => {
       return <p className="learn__empty">Turn on a {isTyped ? "unit" : "list"} to see its words.</p>;
     }
     if (!shownWords.some((entry) => matchesVocabQuery(entry, query))) {
-      return <p className="learn__empty">No words match “{query.trim()}”.</p>;
+      return <p className="learn__empty">No {section.noun ?? "word"}s match “{query.trim()}”.</p>;
     }
     return (
       <VocabTable
@@ -104,7 +104,12 @@ const Learn = () => {
     const hidden = getHidden(section.key);
 
     return (
-      <section key={section.key} className="learn__section" aria-label={section.title}>
+      <section
+        key={section.key}
+        id={`learn-section-${section.key}`}
+        className="learn__section"
+        aria-label={section.title}
+      >
         {section.title && <h2 className="learn__section-title">{section.title}</h2>}
         <div className={`learn__body${sectionHasLists ? " learn__body--lists" : ""}`}>
           <div className="learn__main">{renderTable(section)}</div>
@@ -123,6 +128,14 @@ const Learn = () => {
         </div>
       </section>
     );
+  };
+
+  // Scrolls to a table's section; smoothly unless the user prefers less motion.
+  const jumpTo = (sectionKey) => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document
+      .getElementById(`learn-section-${sectionKey}`)
+      ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   };
 
   const countLabel = isTyped
@@ -146,7 +159,33 @@ const Learn = () => {
       {words.length > 0 ? (
         <>
           <div className={`learn__search${hasLists ? " learn__search--lists" : ""}`}>
-            <VocabSearch value={query} onChange={setQuery} matchCount={matchCount} totalCount={listWords.length} />
+            <VocabSearch
+              value={query}
+              onChange={setQuery}
+              matchCount={matchCount}
+              totalCount={listWords.length}
+              {...(isTyped && {
+                placeholder: "Search by term, concept, definition…",
+                label: "Search terms and concepts",
+                noun: "item",
+              })}
+            >
+              {sections.length > 1 && (
+                <nav className="learn__jump" aria-label="Jump to a table">
+                  <span className="learn__jump-label">Jump to</span>
+                  {sections.map((section) => (
+                    <button
+                      key={section.key}
+                      type="button"
+                      className="learn__jump-link"
+                      onClick={() => jumpTo(section.key)}
+                    >
+                      {section.title}
+                    </button>
+                  ))}
+                </nav>
+              )}
+            </VocabSearch>
           </div>
           {sections.map(renderSection)}
         </>
