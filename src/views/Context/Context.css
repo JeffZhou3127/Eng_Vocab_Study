@@ -73,6 +73,53 @@
   color: var(--text);
 }
 
+/* "Quiz on" pills for typed sets (Bio Midterms), styled like Recall's "Test on". */
+.context__modes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.context__modes-label {
+  margin-right: 4px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.context__mode {
+  padding: 6px 14px;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.context__mode:hover {
+  border-color: var(--method-color);
+  background: color-mix(in srgb, var(--method-color) 12%, var(--card-bg));
+}
+
+.context__mode--active,
+.context__mode--active:hover {
+  color: var(--on-color);
+  background: var(--method-color);
+  border-color: var(--method-color);
+}
+
+.context__mode:focus-visible {
+  outline: 3px solid var(--method-color);
+  outline-offset: 2px;
+}
+
 .context__lists {
   display: inline-flex;
   align-items: center;
@@ -249,6 +296,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .context__step,
+  .context__mode,
   .context__lists,
   .context__start,
   .context__progress-fill {

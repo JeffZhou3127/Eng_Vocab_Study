@@ -33,6 +33,30 @@
   --method-exam: #d9a400;
   --note: #2f6fd0;
 
+  /* Bio Context visuals. Most reuse theme colors, so dark mode follows them;
+     only the hydrogen, carbon and outline colors change on their own. */
+  --atom-h: #f1f1ec;
+  --atom-c: #4a4f5c;
+  --atom-o: var(--rating-forgot);
+  --atom-n: var(--set-color-6);
+  --atom-p: var(--set-color-1);
+  --atom-s: var(--set-color-2);
+  --atom-na: var(--set-color-8);
+  --atom-cl: var(--set-color-4);
+  --atom-outline: rgba(35, 38, 47, 0.45);
+  --atom-label-dark: #1a1c22;
+  --atom-label-light: #ffffff;
+  --particle-proton: var(--rating-forgot);
+  --particle-neutron: #9aa0ad;
+  --particle-electron: var(--set-color-6);
+  --chart-1: var(--set-color-6);
+  --chart-2: var(--set-color-0);
+  --chart-3: var(--set-color-2);
+  --chart-4: var(--set-color-4);
+  --ph-acid: var(--rating-forgot);
+  --ph-neutral: var(--rating-remembered);
+  --ph-base: var(--set-color-7);
+
   /* Course pill colors on study set cards (see src/data/courses.js). */
   --course-english-9-acc: #e0565b;
   --course-core-biology-acc: #2e9e5b;
@@ -91,6 +115,15 @@
     --method-context: #b989f2;
     --method-exam: #f5c542;
     --note: #6aa3ff;
+
+    --atom-h: #e4e6ec;
+    --atom-c: #6b7282;
+    --atom-outline: rgba(0, 0, 0, 0.55);
+    --particle-neutron: #7c8290;
+    --chart-1: #4a8ae8;
+    --chart-2: #e85d75;
+    --chart-3: #b0901a;
+    --chart-4: #26a37a;
 
     --course-english-9-acc: #ff7b80;
     --course-core-biology-acc: #5fd38a;

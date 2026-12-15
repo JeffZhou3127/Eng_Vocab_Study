@@ -1,0 +1,263 @@
+html:has(.periodic-table[open]) {
+  overflow: hidden;
+}
+
+.periodic-table {
+  box-sizing: border-box;
+  width: min(1080px, 100% - 24px);
+  max-height: calc(100% - 24px);
+  padding: 0;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-top: 10px solid var(--method-color, var(--accent));
+  border-radius: 14px;
+  box-shadow: var(--shadow-raised);
+}
+
+.periodic-table::backdrop {
+  background: var(--overlay);
+  backdrop-filter: blur(4px);
+}
+
+.periodic-table__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px clamp(12px, 2.5vw, 24px) 18px;
+}
+
+.periodic-table__close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.periodic-table__close:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--method-color, var(--accent)) 14%, transparent);
+}
+
+.periodic-table__close:focus-visible {
+  outline: 3px solid var(--method-color, var(--accent));
+  outline-offset: 2px;
+}
+
+.periodic-table__title {
+  margin: 0 44px 0 0;
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.periodic-table__scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.periodic-table__grid {
+  display: grid;
+  grid-template-columns: repeat(18, minmax(36px, 1fr));
+  grid-template-rows: repeat(7, auto) 12px repeat(2, auto);
+  gap: 3px;
+  min-width: 700px;
+}
+
+.periodic-table__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 3px 2px 4px;
+  font-family: var(--font-body);
+  color: var(--text);
+  background: color-mix(in srgb, var(--cell-color) 24%, var(--card-bg));
+  border: 1px solid color-mix(in srgb, var(--cell-color) 50%, var(--card-bg));
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.periodic-table__cell:hover {
+  background: color-mix(in srgb, var(--cell-color) 42%, var(--card-bg));
+}
+
+.periodic-table__cell:focus-visible {
+  outline: 3px solid var(--method-color, var(--accent));
+  outline-offset: 1px;
+}
+
+.periodic-table__cell--selected {
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--text);
+}
+
+.periodic-table__number {
+  align-self: flex-start;
+  font-size: 0.62rem;
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+.periodic-table__symbol {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.periodic-table__mass {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.58rem;
+  line-height: 1;
+  color: var(--text-muted);
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.periodic-table__gap {
+  display: grid;
+  place-items: center;
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--cell-color) 12%, var(--card-bg));
+  border: 1px dashed color-mix(in srgb, var(--cell-color) 50%, var(--card-bg));
+  border-radius: 6px;
+}
+
+/* The empty space above the transition metals shows the picked element. */
+.periodic-table__detail {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  grid-row: 1 / span 3;
+  grid-column: 3 / span 10;
+  align-self: start;
+  padding: 6px 12px;
+}
+
+.periodic-table__detail-symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  font-family: var(--font-heading);
+  font-size: 1.9rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--cell-color) 30%, var(--card-bg));
+  border: 2px solid var(--cell-color);
+  border-radius: 10px;
+}
+
+.periodic-table__detail-text {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.periodic-table__detail-text strong {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.periodic-table__detail-hint {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.periodic-table__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  list-style: none;
+}
+
+.periodic-table__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.periodic-table__swatch {
+  width: 12px;
+  height: 12px;
+  background: color-mix(in srgb, var(--cell-color) 45%, var(--card-bg));
+  border: 1px solid var(--cell-color);
+  border-radius: 3px;
+}
+
+.periodic-table__cell--am {
+  --cell-color: var(--set-color-0);
+}
+.periodic-table__cell--ae {
+  --cell-color: var(--set-color-1);
+}
+.periodic-table__cell--tm {
+  --cell-color: var(--set-color-2);
+}
+.periodic-table__cell--pt {
+  --cell-color: var(--set-color-3);
+}
+.periodic-table__cell--md {
+  --cell-color: var(--set-color-5);
+}
+.periodic-table__cell--nm {
+  --cell-color: var(--set-color-4);
+}
+.periodic-table__cell--hg {
+  --cell-color: var(--set-color-6);
+}
+.periodic-table__cell--ng {
+  --cell-color: var(--set-color-7);
+}
+.periodic-table__cell--ln {
+  --cell-color: var(--set-color-8);
+}
+.periodic-table__cell--an {
+  --cell-color: var(--set-color-9);
+}
+
+/* The button that opens the table. */
+.periodic-table__open {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 6px 14px;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.periodic-table__open:hover {
+  border-color: var(--method-color);
+  background: color-mix(in srgb, var(--method-color) 10%, var(--card-bg));
+}
+
+.periodic-table__open:focus-visible {
+  outline: 3px solid var(--method-color);
+  outline-offset: 2px;
+}

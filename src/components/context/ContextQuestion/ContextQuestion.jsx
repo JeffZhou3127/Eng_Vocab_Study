@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from "react";
+import BioVisual from "../../bio/BioVisual/BioVisual.jsx";
+import { PeriodicTableButton } from "../../bio/PeriodicTable/PeriodicTable.jsx";
 import { getContextQuestionType } from "../../../data/contextQuiz.js";
 import { gradeResponse, isCorrectOption, splitSentence } from "../../../utils/contextQuiz.js";
 import "./ContextQuestion.css";
 
 const isTypingTarget = (target) =>
   target instanceof HTMLElement &&
-  (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+  (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || Boolean(target.closest("dialog")));
 
 // What the question is about: a sentence (with the vocab word marked or
-// blanked out) or a single term with a small label above it.
+// blanked out) or a single term with a small label above it. Some questions
+// (Bio concepts) have none: the prompt says it all.
 const Subject = ({ question, revealed }) => {
   const { subject } = question;
+  if (!subject) return null;
 
   if (subject.kind === "sentence" || subject.kind === "blank") {
     const { before, target, after } = splitSentence(subject.text);
@@ -87,9 +91,14 @@ const ContextQuestion = ({ question, isLast, onAnswer, onNext }) => {
 
   return (
     <section className="context-question" aria-live="polite">
-      <p className="context-question__type">{type?.label}</p>
+      <p className="context-question__type">
+        <span className="context-question__type-chip">{question.label ?? type?.label}</span>
+        {question.heading && <span className="context-question__heading">{question.heading}</span>}
+      </p>
       <h2 className="context-question__prompt">{question.prompt}</h2>
       <Subject question={question} revealed={result !== null} />
+      {question.visual && <BioVisual visual={question.visual} />}
+      {question.periodicTable && <PeriodicTableButton />}
 
       {question.input === "typing" ? (
         <form

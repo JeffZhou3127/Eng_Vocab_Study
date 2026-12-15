@@ -1,0 +1,43 @@
+.ph-scale {
+  margin: 0;
+}
+
+.ph-scale__svg {
+  width: 100%;
+  height: auto;
+}
+
+.ph-scale__tick {
+  font-size: 12px;
+  fill: var(--text-muted);
+}
+
+.ph-scale__zone {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--text-muted);
+}
+
+.ph-scale__pin {
+  stroke: var(--text-muted);
+  stroke-width: 1.2;
+}
+
+.ph-scale__badge {
+  fill: var(--card-bg);
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.ph-scale__letter {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.ph-scale__name {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--text);
+}

@@ -1,0 +1,39 @@
+.food-web {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.food-web__svg {
+  width: 100%;
+  height: auto;
+}
+
+.food-web__arrow {
+  stroke: var(--text-muted);
+  stroke-width: 2;
+}
+
+.food-web__head {
+  fill: var(--text-muted);
+}
+
+.food-web__box {
+  fill: color-mix(in srgb, var(--method-color) 10%, var(--card-bg));
+  stroke: color-mix(in srgb, var(--method-color) 55%, var(--card-bg));
+  stroke-width: 1.5;
+}
+
+.food-web__label {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.food-web__caption {
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--text-muted);
+}

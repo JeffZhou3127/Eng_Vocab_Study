@@ -61,6 +61,21 @@ const rootCards = (words) => {
 
 export const isTypedSet = (words) => words.some((entry) => entry.type);
 
+// For a typed set's unit picker: how many concepts and terms each unit has.
+export const countTypedKinds = (words) => {
+  const countType = (type) => {
+    const result = {};
+    words.forEach((entry) => {
+      if (entry.type === type) result[entry.list] = (result[entry.list] ?? 0) + 1;
+    });
+    return result;
+  };
+  return [
+    { noun: "concept", counts: countType("Concept") },
+    { noun: "term", counts: countType("Vocabulary") },
+  ];
+};
+
 const VOCAB_TYPE = "Vocabulary";
 const CONCEPT_TYPE = "Concept";
 

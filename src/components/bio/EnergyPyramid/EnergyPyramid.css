@@ -1,0 +1,51 @@
+.energy-pyramid {
+  margin: 0;
+}
+
+.energy-pyramid__svg {
+  width: 100%;
+  height: auto;
+}
+
+.energy-pyramid__shape {
+  stroke: var(--card-bg);
+  stroke-width: 2;
+}
+
+/* One green, lighter toward the top: less energy at each level. */
+.energy-pyramid__level--0 .energy-pyramid__shape {
+  fill: color-mix(in srgb, var(--chart-4) 80%, var(--card-bg));
+}
+.energy-pyramid__level--1 .energy-pyramid__shape {
+  fill: color-mix(in srgb, var(--chart-4) 58%, var(--card-bg));
+}
+.energy-pyramid__level--2 .energy-pyramid__shape {
+  fill: color-mix(in srgb, var(--chart-4) 38%, var(--card-bg));
+}
+.energy-pyramid__level--3 .energy-pyramid__shape {
+  fill: color-mix(in srgb, var(--chart-4) 22%, var(--card-bg));
+}
+
+.energy-pyramid__guide {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.energy-pyramid__name {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.energy-pyramid__value {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  fill: var(--text-muted);
+}
+
+.energy-pyramid__value--unknown {
+  font-weight: 700;
+  fill: var(--method-color);
+}

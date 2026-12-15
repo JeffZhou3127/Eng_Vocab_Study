@@ -11,10 +11,14 @@ const statuses = [
   { key: "wrong", label: "Wrong", color: "var(--rating-forgot)" },
 ];
 
-const subjectText = (question) =>
-  question.subject.kind === "blank"
+// The question's sentence or term, or for a Bio question without one, a
+// short summary of its model (if any).
+const subjectText = (question) => {
+  if (!question.subject) return question.summary ?? "";
+  return question.subject.kind === "blank"
     ? plainSentence(question.subject.text.replace(/\[(.+?)\]/, "_____"))
     : plainSentence(question.subject.text);
+};
 
 // End-of-quiz summary: a ring split into correct, close (typed with a
 // misspelling) and wrong answers, the questions to review, and buttons to take
@@ -88,7 +92,7 @@ const ContextResults = ({ questions, results, onRetry, onChangeLength }) => {
                 className={`context-results__item context-results__item--${result?.status ?? "wrong"}`}
               >
                 <p className="context-results__prompt">{question.prompt}</p>
-                <p className="context-results__subject">{subjectText(question)}</p>
+                {subjectText(question) && <p className="context-results__subject">{subjectText(question)}</p>}
                 <p className="context-results__answers">
                   <span className="context-results__yours">
                     Your answer: {result?.response ?? "none"}

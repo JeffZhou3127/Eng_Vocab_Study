@@ -1,0 +1,22 @@
+.callout__line {
+  stroke: var(--text);
+  stroke-width: 1.5;
+  opacity: 0.7;
+}
+
+.callout__dot {
+  fill: var(--text);
+}
+
+.callout__badge {
+  fill: var(--card-bg);
+  stroke: var(--method-color, var(--text));
+  stroke-width: 2.5;
+}
+
+.callout__letter {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--text);
+}

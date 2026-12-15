@@ -9,7 +9,7 @@ import { getStudySetBySlug } from "../../data/studySets.js";
 import { getRecallField, DEFAULT_RECALL_FIELD, DEFAULT_TYPED_RECALL_FIELD } from "../../data/recallFields.js";
 import { recallRatings } from "../../data/recallRatings.js";
 import { selectVocabSet } from "../../store/vocabSlice.js";
-import { availableRecallFields, buildDeck, isTypedSet, requeueCard } from "../../utils/recallDeck.js";
+import { availableRecallFields, buildDeck, countTypedKinds, isTypedSet, requeueCard } from "../../utils/recallDeck.js";
 import { getSetColor } from "../../utils/setColor.js";
 import "./Recall.css";
 
@@ -72,19 +72,7 @@ const Recall = () => {
   const defaultField = fields.some((item) => item.key === preferredField) ? preferredField : fields[0]?.key;
   const listNoun = typed ? "unit" : "list";
   // What the unit picker counts per unit for typed sets.
-  const countType = (type) => {
-    const result = {};
-    words.forEach((entry) => {
-      if (entry.type === type) result[entry.list] = (result[entry.list] ?? 0) + 1;
-    });
-    return result;
-  };
-  const typedKinds = typed
-    ? [
-        { noun: "concept", counts: countType("Concept") },
-        { noun: "term", counts: countType("Vocabulary") },
-      ]
-    : undefined;
+  const typedKinds = typed ? countTypedKinds(words) : undefined;
 
   // A fresh session for a field: a shuffled deck, the current position in it
   // and how each card was rated (keyed by card id).

@@ -1,0 +1,77 @@
+.molecule-model {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+/* The three.js canvas is transparent, so this tinted card shows through. */
+.molecule-model__stage {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--method-color) 9%, transparent), transparent 70%),
+    color-mix(in srgb, var(--method-color) 4%, var(--card-bg));
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.molecule-model__stage:active {
+  cursor: grabbing;
+}
+
+.molecule-model__stage:focus-visible {
+  outline: 3px solid var(--method-color);
+  outline-offset: 2px;
+}
+
+.molecule-model__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.molecule-model__fallback {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 16px;
+  font-size: 0.95rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.molecule-model__hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.molecule-model__reset {
+  padding: 3px 12px;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.molecule-model__reset:hover {
+  border-color: var(--method-color);
+}
+
+.molecule-model__reset:focus-visible {
+  outline: 3px solid var(--method-color);
+  outline-offset: 2px;
+}

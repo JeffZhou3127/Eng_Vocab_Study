@@ -1,0 +1,77 @@
+.cell-diagram {
+  margin: 0;
+}
+
+.cell-diagram__svg {
+  display: block;
+  width: min(460px, 100%);
+  height: auto;
+  margin: 0 auto;
+}
+
+.cell-diagram__membrane {
+  fill: color-mix(in srgb, var(--set-color-5) 10%, var(--card-bg));
+  stroke: var(--set-color-1);
+  stroke-width: 3.5;
+}
+
+.cell-diagram__wall {
+  fill: color-mix(in srgb, var(--set-color-3) 45%, var(--card-bg));
+  stroke: color-mix(in srgb, var(--set-color-3) 80%, var(--text));
+  stroke-width: 1.5;
+}
+
+.cell-diagram__nucleus {
+  fill: color-mix(in srgb, var(--set-color-8) 28%, var(--card-bg));
+  stroke: var(--set-color-8);
+  stroke-width: 2.5;
+}
+
+.cell-diagram__nucleolus {
+  fill: color-mix(in srgb, var(--set-color-8) 65%, var(--card-bg));
+}
+
+.cell-diagram__mito {
+  fill: color-mix(in srgb, var(--set-color-0) 30%, var(--card-bg));
+  stroke: var(--set-color-0);
+  stroke-width: 2;
+}
+
+.cell-diagram__cristae {
+  fill: none;
+  stroke: var(--set-color-0);
+  stroke-width: 1.5;
+}
+
+.cell-diagram__chloroplast {
+  fill: color-mix(in srgb, var(--set-color-4) 45%, var(--card-bg));
+  stroke: var(--set-color-4);
+  stroke-width: 2;
+}
+
+.cell-diagram__grana {
+  fill: color-mix(in srgb, var(--set-color-4) 85%, var(--text));
+}
+
+.cell-diagram__vacuole {
+  fill: color-mix(in srgb, var(--set-color-6) 20%, var(--card-bg));
+  stroke: var(--set-color-6);
+  stroke-width: 2;
+}
+
+.cell-diagram__ribosome {
+  fill: var(--text);
+}
+
+.cell-diagram__dna {
+  fill: none;
+  stroke: var(--set-color-7);
+  stroke-width: 2.5;
+}
+
+.cell-diagram__flagellum {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
