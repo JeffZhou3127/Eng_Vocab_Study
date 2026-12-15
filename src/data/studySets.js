@@ -27,7 +27,7 @@ export const studySets = [
   },
   {
     id: 3,
-    slug: "Bio_Midterms",
+    slug: "bioMidterms",
     title: "Bio Midterms",
     description: "Study biology concepts from the Chemistry of Life to the Cycling of Matter.",
     course: courses.coreBiologyAcc,
