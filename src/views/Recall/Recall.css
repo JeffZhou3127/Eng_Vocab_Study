@@ -139,6 +139,47 @@
   margin: 20px auto 0;
 }
 
+.recall__end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.recall__end-button {
+  padding: 8px 18px;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.recall__end-button:hover:not(:disabled) {
+  border-color: var(--method-color);
+}
+
+.recall__end-button:focus-visible {
+  outline: 3px solid var(--method-color);
+  outline-offset: 2px;
+}
+
+.recall__end-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.recall__end-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
 .recall__progress {
   width: min(640px, 100%);
   margin: 0 auto 10px;
@@ -210,6 +251,7 @@
 @media (prefers-reduced-motion: reduce) {
   .recall__field,
   .recall__lists,
+  .recall__end-button,
   .recall__rate {
     transition: none;
   }

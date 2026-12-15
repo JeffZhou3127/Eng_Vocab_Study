@@ -1,5 +1,5 @@
 // How many questions a Context quiz can have.
-export const questionCounts = [5, 10, 15, 20, 25];
+export const questionCounts = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
 
 export const DEFAULT_QUESTION_COUNT = 10;
 

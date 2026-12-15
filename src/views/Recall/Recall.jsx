@@ -87,11 +87,12 @@ const Recall = () => {
   const [flash, setFlash] = useState(null);
 
   const field = getRecallField(fieldKey);
-  const { deck, position, ratings } = sessions[fieldKey] ?? { deck: [], position: 0, ratings: {} };
+  const { deck, position, ratings, ended = false } = sessions[fieldKey] ?? { deck: [], position: 0, ratings: {} };
   const card = deck[position];
   // Nothing to study until a combined set's lists are picked.
   const ready = !hasLists || selectedLists !== null;
-  const finished = deck.length > 0 && position >= deck.length;
+  // Done past the last card, or when a typed set's session is ended early.
+  const finished = deck.length > 0 && (ended || position >= deck.length);
 
   // Updates the current field's session only.
   const updateSession = useCallback(
@@ -102,6 +103,13 @@ const Recall = () => {
   // Starts the current field over on a freshly shuffled deck.
   const practiceAgain = () => {
     updateSession(() => newSession(fieldKey));
+    setFlipped(false);
+    setFlash(null);
+  };
+
+  // Shows the results now, counting only the cards rated so far.
+  const endSession = () => {
+    updateSession((session) => ({ ...session, ended: true }));
     setFlipped(false);
     setFlash(null);
   };
@@ -304,6 +312,19 @@ const Recall = () => {
                 <p className="recall__hint">
                   Click the card or press Space to flip. Press ← for Don&apos;t remember, → for Remembered.
                 </p>
+                {typed && (
+                  <div className="recall__end">
+                    <button
+                      type="button"
+                      className="recall__end-button"
+                      disabled={Object.keys(ratings).length === 0}
+                      onClick={endSession}
+                    >
+                      End Flashcard Session
+                    </button>
+                    <p className="recall__end-note">Only end if you&apos;re out of time to maximize study</p>
+                  </div>
+                )}
               </div>
             </>
           ) : (
