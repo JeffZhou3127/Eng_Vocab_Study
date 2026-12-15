@@ -29,3 +29,19 @@ export const gradeScale = [
   { min: 60, grade: "D-" },
   { min: 0, grade: "F" },
 ];
+
+// The Bio Midterms exam (src/utils/bioExam.js): `questions` in all, with
+// `dragDrop`, `sort` and `appliedVocab` questions, 1 to `maxFreeResponse`
+// free responses, and multiple choice for the rest, all shuffled together.
+export const BIO_EXAM = {
+  questions: 50,
+  dragDrop: 6,
+  sort: 6,
+  appliedVocab: 8,
+  maxFreeResponse: 3,
+  sortItems: 8,
+};
+
+// Bio exam points: 1 per question (drag and drop and sorting give credit for
+// each item placed right), and free responses get full credit automatically.
+export const BIO_POINTS = { question: 1, freeResponse: 2 };

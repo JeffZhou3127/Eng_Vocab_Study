@@ -1,0 +1,32 @@
+.bio-exam-form__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.bio-exam-form__instructions {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.bio-exam-form__progress {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--method-color) 70%, var(--text));
+}
+
+/* The reminder to have a peer check free responses. */
+.bio-exam-form__note {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text);
+  background: color-mix(in srgb, var(--note) 12%, var(--card-bg));
+  border-left: 4px solid var(--note);
+  border-radius: 8px;
+}
