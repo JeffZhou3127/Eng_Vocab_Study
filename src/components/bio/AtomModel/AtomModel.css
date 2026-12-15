@@ -1,0 +1,110 @@
+.atom-model {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.atom-model__caption {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.atom-model__svg {
+  width: min(240px, 100%);
+  height: auto;
+}
+
+.atom-model__shell {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 4;
+}
+
+.atom-model__nucleus {
+  fill: color-mix(in srgb, var(--particle-proton) 10%, var(--card-bg));
+  stroke: color-mix(in srgb, var(--particle-proton) 40%, var(--card-bg));
+  stroke-width: 1.5;
+}
+
+.atom-model__particle {
+  stroke: var(--atom-outline);
+  stroke-width: 1;
+}
+
+.atom-model__particle--proton {
+  fill: var(--particle-proton);
+}
+
+.atom-model__particle--neutron {
+  fill: var(--particle-neutron);
+}
+
+.atom-model__sign {
+  font-size: 10px;
+  font-weight: 800;
+  fill: var(--atom-label-dark);
+  pointer-events: none;
+}
+
+.atom-model__counts {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.atom-model__electron {
+  fill: var(--particle-electron);
+  stroke: var(--atom-outline);
+  stroke-width: 1;
+}
+
+.atom-model__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  list-style: none;
+}
+
+.atom-model__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.atom-model__key {
+  display: inline-grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--atom-label-dark);
+  border: 1px solid var(--atom-outline);
+  border-radius: 50%;
+}
+
+.atom-model__key--proton {
+  background: var(--particle-proton);
+}
+
+.atom-model__key--neutron {
+  background: var(--particle-neutron);
+}
+
+.atom-model__key--electron {
+  width: 10px;
+  height: 10px;
+  background: var(--particle-electron);
+}

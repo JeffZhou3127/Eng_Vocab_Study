@@ -1,0 +1,273 @@
+.bio-exam-question {
+  --question-color: var(--method-color);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px clamp(16px, 3vw, 28px) 22px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-left: 6px solid var(--question-color);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.bio-exam-question + .bio-exam-question {
+  margin-top: 16px;
+}
+
+/* After grading, the left edge shows how the question went. */
+.bio-exam-question--correct,
+.bio-exam-question--free {
+  --question-color: var(--rating-remembered);
+}
+
+.bio-exam-question--partial {
+  --question-color: var(--rating-close);
+}
+
+.bio-exam-question--wrong {
+  --question-color: var(--rating-forgot);
+}
+
+.bio-exam-question__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.bio-exam-question__number {
+  display: grid;
+  place-items: center;
+  min-width: 1.9em;
+  height: 1.9em;
+  padding: 0 4px;
+  box-sizing: border-box;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--on-color);
+  background: var(--method-color);
+  border-radius: 999px;
+}
+
+.bio-exam-question__chip {
+  padding: 2px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--method-color) 70%, var(--text));
+  background: color-mix(in srgb, var(--method-color) 14%, var(--card-bg));
+  border-radius: 999px;
+}
+
+.bio-exam-question__heading {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.bio-exam-question__points {
+  margin-left: auto;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--question-color) 80%, var(--text));
+}
+
+.bio-exam-question__prompt {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.bio-exam-question__hint {
+  margin: -6px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.bio-exam-question__subject {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  background: color-mix(in srgb, var(--method-color) 6%, var(--card-bg));
+  border-left: 4px solid var(--method-color);
+  border-radius: 8px;
+}
+
+.bio-exam-question__subject-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.bio-exam-question__subject-text {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ── Multiple choice ── */
+
+.bio-exam-question__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+.bio-exam-question__option {
+  --option-color: var(--method-color);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.bio-exam-question__option:hover:not(:has(:disabled)) {
+  border-color: var(--option-color);
+}
+
+.bio-exam-question__option:has(:checked) {
+  border-color: var(--option-color);
+  background: color-mix(in srgb, var(--option-color) 12%, var(--card-bg));
+}
+
+.bio-exam-question__option:has(:focus-visible) {
+  outline: 3px solid var(--option-color);
+  outline-offset: 2px;
+}
+
+.bio-exam-question__option:has(:disabled) {
+  cursor: default;
+}
+
+/* The native radio stays for keyboard and screen readers, drawn as the letter key. */
+.bio-exam-question__radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bio-exam-question__option-key {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  border: 2px solid var(--card-border);
+  border-radius: 50%;
+}
+
+.bio-exam-question__option:has(:checked) .bio-exam-question__option-key {
+  color: var(--on-color);
+  background: var(--option-color);
+  border-color: var(--option-color);
+}
+
+.bio-exam-question__option--correct {
+  --option-color: var(--rating-remembered);
+  border-color: var(--option-color);
+  background: color-mix(in srgb, var(--option-color) 12%, var(--card-bg));
+}
+
+.bio-exam-question__option--correct .bio-exam-question__option-key {
+  color: var(--on-color);
+  background: var(--option-color);
+  border-color: var(--option-color);
+}
+
+.bio-exam-question__option--wrong {
+  --option-color: var(--rating-forgot);
+}
+
+.bio-exam-question__option--dimmed {
+  opacity: 0.6;
+}
+
+.bio-exam-question__why {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text);
+  background: color-mix(in srgb, var(--rating-remembered) 8%, var(--card-bg));
+  border-radius: 10px;
+}
+
+.bio-exam-question__why--wrong {
+  background: color-mix(in srgb, var(--rating-forgot) 8%, var(--card-bg));
+}
+
+/* ── Free response ── */
+
+.bio-exam-question__free-label {
+  margin-bottom: -8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.bio-exam-question__free {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  border-radius: 12px;
+  resize: vertical;
+}
+
+.bio-exam-question__free:focus-visible {
+  border-color: var(--method-color);
+  outline: 3px solid color-mix(in srgb, var(--method-color) 35%, transparent);
+}
+
+.bio-exam-question__rubric {
+  padding: 12px 16px;
+  background: color-mix(in srgb, var(--rating-remembered) 8%, var(--card-bg));
+  border-radius: 10px;
+}
+
+.bio-exam-question__rubric-title {
+  margin: 0 0 6px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bio-exam-question__rubric-list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bio-exam-question__option {
+    transition: none;
+  }
+}

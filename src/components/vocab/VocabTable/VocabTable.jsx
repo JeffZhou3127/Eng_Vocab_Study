@@ -19,8 +19,10 @@ const getSenses = (entry) =>
 // left out, and words with a `list` get a heading row at the start of each list.
 // `filter` (optional) hides words it returns false for; the columns and each
 // word's number stay as they are for the full list. The ⋮ menu at the right of
-// the header hides or shows columns (all but # and Word).
-const VocabTable = ({ words, filter = () => true }) => {
+// the header hides or shows columns (all but # and Word). `wordLabel` and
+// `definitionLabel` rename those headings, and Part of speech is left out when
+// no word has one.
+const VocabTable = ({ words, filter = () => true, wordLabel = "Word", definitionLabel = "Definition" }) => {
   const [hidden, setHidden] = useState(() => new Set());
   const rootRef = useRef(null);
   const coverRef = useRef(null);
@@ -70,9 +72,9 @@ const VocabTable = ({ words, filter = () => true }) => {
   }, []);
   const columns = [
     { key: "number", label: "#", menuLabel: "Number", className: "vocab-table__number", locked: true },
-    { key: "word", label: "Word", locked: true },
-    { key: "pos", label: "Part of speech" },
-    { key: "definition", label: "Definition" },
+    { key: "word", label: wordLabel, locked: true },
+    { key: "pos", label: "Part of speech", available: words.some((entry) => entry.partOfSpeech) },
+    { key: "definition", label: definitionLabel },
     { key: "roots", label: "Root / Etymology", available: words.some((entry) => entry.roots.length > 0) },
     { key: "synonyms", label: "Synonyms", available: words.some((entry) => entry.synonyms.length > 0) },
     { key: "antonyms", label: "Antonyms", available: words.some((entry) => entry.antonyms.length > 0) },
@@ -83,7 +85,7 @@ const VocabTable = ({ words, filter = () => true }) => {
   // at the end does, so the shown columns stay packed next to Word.
   const filler = !show.definition;
   const columnCount = shownColumns.length + (filler ? 1 : 0);
-  const menuColumns =columns.map(({ key, label, menuLabel, locked }) => ({ key, label: menuLabel ?? label, locked }));
+  const menuColumns = columns.map(({ key, label, menuLabel, locked }) => ({ key, label: menuLabel ?? label, locked }));
   const visible = words
     .map((entry, index) => ({ entry, index }))
     .filter(({ entry }) => filter(entry));

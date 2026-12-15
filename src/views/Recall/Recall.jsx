@@ -6,10 +6,10 @@ import Flashcard from "../../components/recall/Flashcard/Flashcard.jsx";
 import ListPicker from "../../components/common/ListPicker/ListPicker.jsx";
 import RecallResults from "../../components/recall/RecallResults/RecallResults.jsx";
 import { getStudySetBySlug } from "../../data/studySets.js";
-import { getRecallField, DEFAULT_RECALL_FIELD } from "../../data/recallFields.js";
+import { getRecallField, DEFAULT_RECALL_FIELD, DEFAULT_TYPED_RECALL_FIELD } from "../../data/recallFields.js";
 import { recallRatings } from "../../data/recallRatings.js";
 import { selectVocabSet } from "../../store/vocabSlice.js";
-import { availableRecallFields, buildDeck, requeueCard } from "../../utils/recallDeck.js";
+import { availableRecallFields, buildDeck, countTypedKinds, isTypedSet, requeueCard } from "../../utils/recallDeck.js";
 import { getSetColor } from "../../utils/setColor.js";
 import "./Recall.css";
 
@@ -65,12 +65,18 @@ const Recall = () => {
   const studyWords = selectedLists ? words.filter((entry) => selectedLists.includes(entry.list)) : words;
 
   // Only the fields the set has answers for, e.g. no Roots for a set without roots.
-  const fields = availableRecallFields(words);
-  const defaultField = fields.some((item) => item.key === DEFAULT_RECALL_FIELD) ? DEFAULT_RECALL_FIELD : fields[0]?.key;
+  // Typed sets (Bio Midterms) test Concepts or Vocab instead, Concepts first.
+  const typed = isTypedSet(words);
+  const fields = availableRecallFields(words, slug);
+  const preferredField = typed ? DEFAULT_TYPED_RECALL_FIELD : DEFAULT_RECALL_FIELD;
+  const defaultField = fields.some((item) => item.key === preferredField) ? preferredField : fields[0]?.key;
+  const listNoun = typed ? "unit" : "list";
+  // What the unit picker counts per unit for typed sets.
+  const typedKinds = typed ? countTypedKinds(words) : undefined;
 
   // A fresh session for a field: a shuffled deck, the current position in it
   // and how each card was rated (keyed by card id).
-  const newSession = (key, from = studyWords) => ({ deck: buildDeck(from, key), position: 0, ratings: {} });
+  const newSession = (key, from = studyWords) => ({ deck: buildDeck(from, key, slug), position: 0, ratings: {} });
 
   const [fieldKey, setFieldKey] = useState(defaultField);
   // One session per "Test on" field, so switching fields keeps each one's
@@ -81,11 +87,12 @@ const Recall = () => {
   const [flash, setFlash] = useState(null);
 
   const field = getRecallField(fieldKey);
-  const { deck, position, ratings } = sessions[fieldKey] ?? { deck: [], position: 0, ratings: {} };
+  const { deck, position, ratings, ended = false } = sessions[fieldKey] ?? { deck: [], position: 0, ratings: {} };
   const card = deck[position];
   // Nothing to study until a combined set's lists are picked.
   const ready = !hasLists || selectedLists !== null;
-  const finished = deck.length > 0 && position >= deck.length;
+  // Done past the last card, or when a typed set's session is ended early.
+  const finished = deck.length > 0 && (ended || position >= deck.length);
 
   // Updates the current field's session only.
   const updateSession = useCallback(
@@ -96,6 +103,13 @@ const Recall = () => {
   // Starts the current field over on a freshly shuffled deck.
   const practiceAgain = () => {
     updateSession(() => newSession(fieldKey));
+    setFlipped(false);
+    setFlash(null);
+  };
+
+  // Shows the results now, counting only the cards rated so far.
+  const endSession = () => {
+    updateSession((session) => ({ ...session, ended: true }));
     setFlipped(false);
     setFlash(null);
   };
@@ -204,13 +218,16 @@ const Recall = () => {
         </h1>
         <p className="recall__subtitle">
           <span className="recall__method">Recall</span>
-          {studyWords.length} {studyWords.length === 1 ? "word" : "words"}
+          {typed
+            ? `${deck.length} ${deck.length === 1 ? "card" : "cards"}`
+            : `${studyWords.length} ${studyWords.length === 1 ? "word" : "words"}`}
         </p>
       </header>
       {pickerOpen && (
         <ListPicker
           lists={lists}
           counts={listCounts}
+          {...(typed && { kinds: typedKinds, listNoun })}
           initialSelected={selectedLists ?? lists}
           onConfirm={confirmLists}
           onCancel={() => (selectedLists ? setPickerOpen(false) : navigate(backTo))}
@@ -239,8 +256,8 @@ const Recall = () => {
             {hasLists && (
               <button type="button" className="recall__lists" onClick={() => setPickerOpen(true)}>
                 {selectedLists.length === lists.length
-                  ? "All lists"
-                  : `${selectedLists.length} of ${lists.length} lists`}
+                  ? `All ${listNoun}s`
+                  : `${selectedLists.length} of ${lists.length} ${listNoun}s`}
                 <span className="recall__lists-action">Change</span>
               </button>
             )}
@@ -295,6 +312,19 @@ const Recall = () => {
                 <p className="recall__hint">
                   Click the card or press Space to flip. Press ← for Don&apos;t remember, → for Remembered.
                 </p>
+                {typed && (
+                  <div className="recall__end">
+                    <button
+                      type="button"
+                      className="recall__end-button"
+                      disabled={Object.keys(ratings).length === 0}
+                      onClick={endSession}
+                    >
+                      End Flashcard Session
+                    </button>
+                    <p className="recall__end-note">Only end if you&apos;re out of time to maximize study</p>
+                  </div>
+                )}
               </div>
             </>
           ) : (

@@ -6,9 +6,18 @@ import ListPicker from "../../components/common/ListPicker/ListPicker.jsx";
 import ContextQuestion from "../../components/context/ContextQuestion/ContextQuestion.jsx";
 import ContextResults from "../../components/context/ContextResults/ContextResults.jsx";
 import { getStudySetBySlug } from "../../data/studySets.js";
-import { contextQuestionTypes, questionCounts, DEFAULT_QUESTION_COUNT } from "../../data/contextQuiz.js";
+import {
+  bioQuestionTypes,
+  bioQuizModes,
+  contextQuestionTypes,
+  questionCounts,
+  DEFAULT_BIO_QUIZ_MODE,
+  DEFAULT_QUESTION_COUNT,
+} from "../../data/contextQuiz.js";
 import { selectVocabSet } from "../../store/vocabSlice.js";
+import { buildBioQuestionPools } from "../../utils/bioQuiz.js";
 import { buildQuestionPools, buildQuiz, countQuestions } from "../../utils/contextQuiz.js";
+import { countTypedKinds, isTypedSet } from "../../utils/recallDeck.js";
 import { getSetColor } from "../../utils/setColor.js";
 import triangleIcon from "../../assets/icons/triangle.svg";
 import "./Context.css";
@@ -42,6 +51,11 @@ const Context = () => {
   });
   const lists = Object.keys(listCounts);
   const hasLists = lists.length > 1;
+  // Typed sets (Bio Midterms) quiz on concepts, vocab or both, all multiple
+  // choice, and call their lists units.
+  const typed = isTypedSet(allWords);
+  const listNoun = typed ? "unit" : "list";
+  const [mode, setMode] = useState(DEFAULT_BIO_QUIZ_MODE);
 
   // null until the lists are picked (always null for sets without lists).
   const [selectedLists, setSelectedLists] = useState(null);
@@ -53,10 +67,18 @@ const Context = () => {
   // Nothing to quiz on until a combined set's lists are picked.
   const ready = !hasLists || selectedLists !== null;
 
-  const pools = useMemo(() => buildQuestionPools(words, slug), [words, slug]);
+  // Rebuilt for each new quiz, so options and generated questions vary.
+  const makePools = () => (typed ? buildBioQuestionPools(words, mode) : buildQuestionPools(words, slug));
+  const pools = useMemo(
+    () => (typed ? buildBioQuestionPools(words, mode) : buildQuestionPools(words, slug)),
+    [words, slug, typed, mode],
+  );
   const available = countQuestions(pools);
   // Only the question types this set has, e.g. no roots for a definitions-only set.
-  const mix = joinPhrases(contextQuestionTypes.filter((_, index) => pools[index].length > 0).map((type) => type.phrase));
+  const questionTypes = typed ? bioQuestionTypes : contextQuestionTypes;
+  const mix = joinPhrases(questionTypes.filter((_, index) => pools[index].length > 0).map((type) => type.phrase));
+  const conceptCount = words.filter((entry) => entry.type === "Concept").length;
+  const termCount = words.filter((entry) => entry.type === "Vocabulary").length;
   const [count, setCount] = useState(DEFAULT_QUESTION_COUNT);
   const pickedCount = isCountAvailable(count, available)
     ? count
@@ -82,7 +104,7 @@ const Context = () => {
   };
 
   const start = () => {
-    setQuestions(buildQuiz(buildQuestionPools(words, slug), pickedCount));
+    setQuestions(buildQuiz(makePools(), pickedCount));
     setPosition(0);
     setResults([]);
     setPhase("quiz");
@@ -114,13 +136,16 @@ const Context = () => {
         </h1>
         <p className="context__subtitle">
           <span className="context__method">Context</span>
-          {words.length} {words.length === 1 ? "word" : "words"}
+          {typed
+            ? `${conceptCount} ${conceptCount === 1 ? "concept" : "concepts"} · ${termCount} ${termCount === 1 ? "term" : "terms"}`
+            : `${words.length} ${words.length === 1 ? "word" : "words"}`}
         </p>
       </header>
       {pickerOpen && (
         <ListPicker
           lists={lists}
           counts={listCounts}
+          {...(typed && { kinds: countTypedKinds(allWords), listNoun })}
           initialSelected={selectedLists ?? lists}
           onConfirm={confirmLists}
           onCancel={() => (selectedLists ? setPickerOpen(false) : navigate(backTo))}
@@ -138,9 +163,30 @@ const Context = () => {
           </h2>
           {hasLists && (
             <button type="button" className="context__lists" onClick={() => setPickerOpen(true)}>
-              {selectedLists.length === lists.length ? "All lists" : `${selectedLists.length} of ${lists.length} lists`}
+              {selectedLists.length === lists.length
+                ? `All ${listNoun}s`
+                : `${selectedLists.length} of ${lists.length} ${listNoun}s`}
               <span className="context__lists-action">Change</span>
             </button>
+          )}
+          {typed && (
+            <div className="context__modes" role="radiogroup" aria-label="Quiz on">
+              <span className="context__modes-label" aria-hidden="true">
+                Quiz on
+              </span>
+              {bioQuizModes.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={item.key === mode}
+                  className={`context__mode${item.key === mode ? " context__mode--active" : ""}`}
+                  onClick={() => setMode(item.key)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
           )}
           <div className="context__stepper" style={{ "--icon": `url("${triangleIcon}")` }}>
             <button

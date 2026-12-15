@@ -11,7 +11,9 @@
   --cover-bar: 10px;
   position: sticky;
   top: 0;
-  z-index: 2;
+  /* Above the ⋮ strip (2), so at the table's end, where both get pushed up,
+     the strip slides under the cover with the header instead of over it. */
+  z-index: 3;
   height: calc(var(--cover-gap) + var(--cover-bar));
   margin: calc(-1 * var(--cover-gap)) -20px 0;
   /* Fixed, like the body's, so the grid lines match up. */
@@ -29,15 +31,17 @@
   border-radius: 14px 14px 0 0;
 }
 
-/* A strip laid over the header (taking no space) that sticks just like it,
-   holding the ⋮ column menu at its right end. Being outside the frame, it
-   doesn't scroll sideways with the table: the headings slide under it. */
+/* A strip laid over the header that sticks just like it, holding the ⋮
+   column menu at its right end. Being outside the frame, it doesn't scroll
+   sideways with the table: the headings slide under it. The frame's negative
+   top margin, not one of its own, lays it over the header: a sticky box stops
+   when its margin box reaches the table's end, so a negative bottom margin
+   here would keep it on screen a header's height after the header left. */
 .vocab-table__menu {
   position: sticky;
   top: 26px;
   z-index: 2;
   height: var(--head-height, 50px);
-  margin-bottom: calc(-1 * var(--head-height, 50px));
   pointer-events: none;
 }
 
@@ -65,6 +69,8 @@
    then the header can't stick (the frame would be its scroll container), so
    VocabTable moves it down by --head-offset as the page scrolls instead. */
 .vocab-table__frame {
+  /* Pulled up under the ⋮ strip (see .vocab-table__menu). */
+  margin-top: calc(-1 * var(--head-height, 50px));
   overflow-x: clip;
   background: var(--card-bg);
   border: 1px solid var(--card-border);

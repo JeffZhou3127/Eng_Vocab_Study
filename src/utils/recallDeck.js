@@ -1,3 +1,4 @@
+import { conceptQuestions } from "../data/conceptQuestions.js";
 import { getRecallField, recallFields } from "../data/recallFields.js";
 import { shuffle } from "./shuffle.js";
 
@@ -58,9 +59,57 @@ const rootCards = (words) => {
   );
 };
 
-// The "Test on" fields at least one word has an answer for.
-export const availableRecallFields = (words) =>
-  recallFields.filter((field) => words.some((entry) => hasValue(entry[field.key])));
+export const isTypedSet = (words) => words.some((entry) => entry.type);
+
+// For a typed set's unit picker: how many concepts and terms each unit has.
+export const countTypedKinds = (words) => {
+  const countType = (type) => {
+    const result = {};
+    words.forEach((entry) => {
+      if (entry.type === type) result[entry.list] = (result[entry.list] ?? 0) + 1;
+    });
+    return result;
+  };
+  return [
+    { noun: "concept", counts: countType("Concept") },
+    { noun: "term", counts: countType("Vocabulary") },
+  ];
+};
+
+const VOCAB_TYPE = "Vocabulary";
+const CONCEPT_TYPE = "Concept";
+
+// The questions written for a concept row, or [] if there are none.
+const questionsFor = (setSlug, entry) => conceptQuestions[setSlug]?.[entry.word] ?? [];
+
+// Whether a typed field has anything to test in `words`.
+const hasTypedCards = (field, words, setSlug) =>
+  field.key === "concepts"
+    ? words.some((entry) => entry.type === CONCEPT_TYPE && questionsFor(setSlug, entry).length > 0)
+    : words.some((entry) => entry.type === VOCAB_TYPE && entry.definition);
+
+// The "Test on" fields at least one word has an answer for. Typed sets get
+// only the typed fields, other sets only the rest.
+export const availableRecallFields = (words, setSlug) => {
+  if (isTypedSet(words)) return recallFields.filter((field) => field.typed && hasTypedCards(field, words, setSlug));
+  return recallFields.filter((field) => !field.typed && words.some((entry) => hasValue(entry[field.key])));
+};
+
+// One card per question of each concept row. The front shows the question
+// (`prompt`) under the concept's name; the back shows the answer.
+const conceptCards = (words, setSlug) =>
+  words
+    .filter((entry) => entry.type === CONCEPT_TYPE)
+    .flatMap((entry) =>
+      questionsFor(setSlug, entry).map((item, index) => ({
+        id: `concept:${entry.word}:${index}`,
+        term: entry.word,
+        termKind: "concept",
+        list: entry.list,
+        prompt: item.question,
+        value: item.answer,
+      })),
+    );
 
 // One card per word that has an answer for the field. A word with several
 // senses also gets `parts`, its answer for each sense, shown as a numbered list.
@@ -87,11 +136,39 @@ export const requeueCard = (deck, index) => {
   return next;
 };
 
+// Draws `size` cards spread evenly over their terms: a random card of each
+// term (in random order), then a second of each, and so on.
+const drawSpread = (cards, size) => {
+  const groups = new Map();
+  cards.forEach((card) => {
+    if (!groups.has(card.term)) groups.set(card.term, []);
+    groups.get(card.term).push(card);
+  });
+  const queues = shuffle([...groups.values()].map((group) => shuffle(group)));
+  const drawn = [];
+  while (drawn.length < size && queues.some((queue) => queue.length > 0)) {
+    queues.forEach((queue) => {
+      if (drawn.length < size && queue.length > 0) drawn.push(queue.shift());
+    });
+  }
+  return drawn;
+};
+
+const cardsFor = (field, words, setSlug) => {
+  if (field.key === "roots") return rootCards(words);
+  if (field.key === "concepts") return conceptCards(words, setSlug);
+  if (field.key === "vocab") return wordCards(words.filter((entry) => entry.type === VOCAB_TYPE), "definition");
+  return wordCards(words, field.key);
+};
+
 // Builds a shuffled deck of flashcards testing `fieldKey`. On reversible
 // fields about half the cards are reversed: they show the answer first.
-export const buildDeck = (words, fieldKey) => {
+// `setSlug` finds a typed set's concept questions. A field with a `deckSize`
+// draws that many cards, spread over its terms.
+export const buildDeck = (words, fieldKey, setSlug) => {
   const field = getRecallField(fieldKey);
-  const cards = field.key === "roots" ? rootCards(words) : wordCards(words, field.key);
+  const allCards = cardsFor(field, words, setSlug);
+  const cards = field.deckSize ? drawSpread(allCards, field.deckSize) : allCards;
   return shuffle(
     cards.map((card) => ({ ...card, fieldKey: field.key, reversed: field.reversible && Math.random() < 0.5 })),
   );

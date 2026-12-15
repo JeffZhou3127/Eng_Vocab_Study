@@ -1,0 +1,294 @@
+.bio-exam-board {
+  --board-color: var(--method-color, var(--method-exam));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Cards that haven't been placed yet. */
+.bio-exam-board__bank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px;
+  background: color-mix(in srgb, var(--board-color) 6%, var(--card-bg));
+  border: 2px dashed color-mix(in srgb, var(--board-color) 35%, transparent);
+  border-radius: 12px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.bio-exam-board__bank-empty {
+  align-self: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.bio-exam-board__bank-item {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 100%;
+}
+
+.bio-exam-board__card {
+  max-width: 100%;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 2px solid color-mix(in srgb, var(--board-color) 45%, var(--card-border));
+  border-radius: 10px;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--board-color) 30%, transparent);
+  cursor: grab;
+  /* The card follows a finger instead of scrolling the page. */
+  touch-action: none;
+  user-select: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.bio-exam-board__card:hover:not(:disabled) {
+  border-color: var(--board-color);
+  transform: translateY(-1px);
+}
+
+.bio-exam-board__card:focus-visible {
+  outline: 3px solid var(--board-color);
+  outline-offset: 2px;
+}
+
+.bio-exam-board__card--selected {
+  border-color: var(--board-color);
+  background: color-mix(in srgb, var(--board-color) 18%, var(--card-bg));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--board-color) 35%, transparent);
+}
+
+/* The card left behind while its copy is dragged. */
+.bio-exam-board__card--lifted {
+  opacity: 0.35;
+}
+
+.bio-exam-board__card:disabled {
+  cursor: default;
+  box-shadow: none;
+}
+
+.bio-exam-board__card--correct {
+  border-color: var(--rating-remembered);
+  background: color-mix(in srgb, var(--rating-remembered) 12%, var(--card-bg));
+}
+
+.bio-exam-board__card--wrong {
+  border-color: var(--rating-forgot);
+  background: color-mix(in srgb, var(--rating-forgot) 12%, var(--card-bg));
+}
+
+/* Where a misplaced card belongs, after grading. */
+.bio-exam-board__answer {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--rating-remembered) 80%, var(--text));
+}
+
+.bio-exam-board__place {
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--board-color);
+  background: transparent;
+  border: 2px dashed var(--board-color);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.bio-exam-board__place:hover {
+  background: color-mix(in srgb, var(--board-color) 10%, transparent);
+}
+
+.bio-exam-board__place:focus-visible {
+  outline: 3px solid var(--board-color);
+  outline-offset: 2px;
+}
+
+/* ── Slots (ordering and matching) ── */
+
+.bio-exam-board__end {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.bio-exam-board__slots {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bio-exam-board__slot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bio-exam-board__slot-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.bio-exam-board__slots--order .bio-exam-board__slot-row {
+  grid-template-columns: 2.2em minmax(0, 1fr);
+}
+
+.bio-exam-board__slot-label {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bio-exam-board__slots--order .bio-exam-board__slot-label {
+  display: grid;
+  place-items: center;
+  width: 2em;
+  height: 2em;
+  font-size: 0.95rem;
+  color: var(--on-color);
+  background: var(--board-color);
+  border-radius: 50%;
+}
+
+.bio-exam-board__slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 4px;
+  border: 2px dashed color-mix(in srgb, var(--board-color) 35%, transparent);
+  border-radius: 12px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.bio-exam-board__slot .bio-exam-board__card {
+  flex: 1;
+}
+
+.bio-exam-board__hint {
+  padding-left: 10px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.bio-exam-board__answer--slot {
+  grid-column: 2;
+}
+
+/* ── Buckets (categorization) ── */
+
+.bio-exam-board__buckets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.bio-exam-board__bucket {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 120px;
+  padding: 12px;
+  border: 2px dashed color-mix(in srgb, var(--board-color) 35%, transparent);
+  border-radius: 12px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.bio-exam-board__bucket-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text);
+}
+
+.bio-exam-board__bucket-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bio-exam-board__bucket-cards .bio-exam-board__card {
+  width: 100%;
+}
+
+/* A box is outlined while a card is picked, and filled while one is over it. */
+.bio-exam-board__slot--ready,
+.bio-exam-board__bucket--ready {
+  border-color: color-mix(in srgb, var(--board-color) 70%, transparent);
+}
+
+.bio-exam-board__bank--over,
+.bio-exam-board__slot--over,
+.bio-exam-board__bucket--over {
+  border-style: solid;
+  border-color: var(--board-color);
+  background: color-mix(in srgb, var(--board-color) 14%, var(--card-bg));
+}
+
+/* The copy that follows the pointer while dragging (drawn in <body>). */
+.bio-exam-board__ghost {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  padding: 8px 14px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 2px solid var(--method-exam);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  transform: rotate(-2deg) scale(1.03);
+}
+
+@media (max-width: 560px) {
+  .bio-exam-board__slots--match .bio-exam-board__slot-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bio-exam-board__answer--slot {
+    grid-column: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bio-exam-board__card,
+  .bio-exam-board__bank,
+  .bio-exam-board__slot,
+  .bio-exam-board__bucket {
+    transition: none;
+  }
+
+  .bio-exam-board__card:hover:not(:disabled) {
+    transform: none;
+  }
+
+  .bio-exam-board__ghost {
+    transform: none;
+  }
+}

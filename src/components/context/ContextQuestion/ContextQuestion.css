@@ -15,14 +15,27 @@
 }
 
 .context-question__type {
-  align-self: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
   margin: 0;
+}
+
+.context-question__type-chip {
   padding: 2px 12px;
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--method-color);
   background: color-mix(in srgb, var(--method-color) 14%, var(--card-bg));
   border-radius: 999px;
+}
+
+/* The concept a Bio question is about. */
+.context-question__heading {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 .context-question__prompt {

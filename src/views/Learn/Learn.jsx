@@ -11,10 +11,36 @@ import { getSetColor } from "../../utils/setColor.js";
 import { matchesVocabQuery } from "../../utils/vocabSearch.js";
 import "./Learn.css";
 
+// The tables of a set whose words have a `type` (the Bio Midterms review
+// CSVs), in this order. Types not listed here get no table. `description`
+// (optional) shows under the table's heading.
+const TYPED_SECTIONS = [
+  {
+    key: "Concept",
+    title: "Concepts",
+    noun: "concept",
+    wordLabel: "Concept",
+    definitionLabel: "Description",
+    description:
+      "Below are guidelines on what concepts to prepare for. It doesn't go into each concept with detail. The best way to practice these is to use the recall and context study methods.",
+  },
+  { key: "Vocabulary", title: "Vocab", noun: "term", wordLabel: "Term", definitionLabel: "Definition" },
+];
+
+// The lists in a group of words, in order, with how many words each has.
+const countLists = (words) => {
+  const counts = {};
+  words.forEach((entry) => {
+    if (entry.list) counts[entry.list] = (counts[entry.list] ?? 0) + 1;
+  });
+  return counts;
+};
+
 // Shows every word of a study set in a table, with a search box that filters
-// it as the user types. A set whose words come from more than one `list` also
-// gets a side panel of buttons that show or hide each list. The set comes from
-// ?set=<slug>.
+// it as the user types. A set whose words have a `type` gets one table per
+// type (Concepts, then Vocab). A table whose words come from more than one
+// `list` also gets a side panel of buttons that show or hide each list, kept
+// separately per table. The set comes from ?set=<slug>.
 const Learn = () => {
   const [searchParams] = useSearchParams();
   const slug = searchParams.get("set");
@@ -25,43 +51,108 @@ const Learn = () => {
   const color = studySet ? getSetColor(studySet.id) : undefined;
   const backTo = studySet ? `/?set=${encodeURIComponent(studySet.slug)}&method=learn` : "/";
 
-  const listCounts = {};
-  words.forEach((entry) => {
-    if (entry.list) listCounts[entry.list] = (listCounts[entry.list] ?? 0) + 1;
-  });
-  const lists = Object.keys(listCounts);
-  const hasLists = lists.length > 1;
+  const isTyped = words.some((entry) => entry.type);
+  const sections = (
+    isTyped
+      ? TYPED_SECTIONS.map((section) => ({ ...section, words: words.filter((entry) => entry.type === section.key) }))
+      : [{ key: "all", words }]
+  )
+    .filter((section) => section.words.length > 0)
+    .map((section) => {
+      const listCounts = countLists(section.words);
+      return { ...section, listCounts, lists: Object.keys(listCounts) };
+    });
+  const hasLists = sections.some((section) => section.lists.length > 1);
 
   const [query, setQuery] = useState("");
-  // The lists turned off, so every list starts shown.
-  const [hiddenLists, setHiddenLists] = useState(() => new Set());
-  const shownLists = new Set(lists.filter((list) => !hiddenLists.has(list)));
+  // The lists turned off in each table (by section key), so every list
+  // starts shown.
+  const [hiddenLists, setHiddenLists] = useState(() => ({}));
+  const getHidden = (sectionKey) => hiddenLists[sectionKey] ?? new Set();
 
-  const toggleList = (list) => {
+  const toggleList = (sectionKey, list) => {
     setHiddenLists((current) => {
-      const next = new Set(current);
+      const next = new Set(current[sectionKey] ?? []);
       if (next.has(list)) next.delete(list);
       else next.add(list);
-      return next;
+      return { ...current, [sectionKey]: next };
     });
   };
 
-  const toggleAllLists = () => setHiddenLists(hiddenLists.size === 0 ? new Set(lists) : new Set());
+  const toggleAllLists = (section) => {
+    setHiddenLists((current) => ({
+      ...current,
+      [section.key]: (current[section.key]?.size ?? 0) === 0 ? new Set(section.lists) : new Set(),
+    }));
+  };
 
-  const isListShown = (entry) => !hasLists || !hiddenLists.has(entry.list);
-  const listWords = words.filter(isListShown);
-  const filter = (entry) => isListShown(entry) && matchesVocabQuery(entry, query);
+  const isListShown = (section, entry) => section.lists.length <= 1 || !getHidden(section.key).has(entry.list);
+  const listWords = sections.flatMap((section) => section.words.filter((entry) => isListShown(section, entry)));
   const matchCount = listWords.filter((entry) => matchesVocabQuery(entry, query)).length;
 
-  const renderContent = () => {
-    if (listWords.length === 0) {
-      return <p className="learn__empty">Turn on a list to see its words.</p>;
+  const renderTable = (section) => {
+    const shownWords = section.words.filter((entry) => isListShown(section, entry));
+    if (shownWords.length === 0) {
+      return <p className="learn__empty">Turn on a {isTyped ? "unit" : "list"} to see its words.</p>;
     }
-    if (matchCount === 0) {
-      return <p className="learn__empty">No words match “{query.trim()}”.</p>;
+    if (!shownWords.some((entry) => matchesVocabQuery(entry, query))) {
+      return <p className="learn__empty">No {section.noun ?? "word"}s match “{query.trim()}”.</p>;
     }
-    return <VocabTable words={words} filter={filter} />;
+    return (
+      <VocabTable
+        words={section.words}
+        filter={(entry) => isListShown(section, entry) && matchesVocabQuery(entry, query)}
+        wordLabel={section.wordLabel}
+        definitionLabel={section.definitionLabel}
+      />
+    );
   };
+
+  const renderSection = (section) => {
+    const sectionHasLists = section.lists.length > 1;
+    const hidden = getHidden(section.key);
+
+    return (
+      <section
+        key={section.key}
+        id={`learn-section-${section.key}`}
+        className="learn__section"
+        aria-label={section.title}
+      >
+        {section.title && <h2 className="learn__section-title">{section.title}</h2>}
+        {section.description && <p className="learn__section-description">{section.description}</p>}
+        <div className={`learn__body${sectionHasLists ? " learn__body--lists" : ""}`}>
+          <div className="learn__main">{renderTable(section)}</div>
+          {sectionHasLists && (
+            <aside className="learn__sidebar">
+              <ListToggles
+                lists={section.lists}
+                counts={section.listCounts}
+                selected={new Set(section.lists.filter((list) => !hidden.has(list)))}
+                onToggle={(list) => toggleList(section.key, list)}
+                onToggleAll={() => toggleAllLists(section)}
+                title={isTyped ? "Units" : "Lists"}
+              />
+            </aside>
+          )}
+        </div>
+      </section>
+    );
+  };
+
+  // Scrolls to a table's section; smoothly unless the user prefers less motion.
+  const jumpTo = (sectionKey) => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document
+      .getElementById(`learn-section-${sectionKey}`)
+      ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  };
+
+  const countLabel = isTyped
+    ? sections
+        .map(({ words: sectionWords, noun }) => `${sectionWords.length} ${noun}${sectionWords.length === 1 ? "" : "s"}`)
+        .join(" · ")
+    : `${words.length} ${words.length === 1 ? "word" : "words"}`;
 
   return (
     <main className="learn" style={{ "--set-color": color, "--method-color": "var(--method-learn)" }}>
@@ -72,27 +163,42 @@ const Learn = () => {
         </h1>
         <p className="learn__subtitle">
           <span className="learn__method">Learn</span>
-          {words.length} {words.length === 1 ? "word" : "words"}
+          {countLabel}
         </p>
       </header>
       {words.length > 0 ? (
-        <div className={`learn__body${hasLists ? " learn__body--lists" : ""}`}>
-          <div className="learn__search">
-            <VocabSearch value={query} onChange={setQuery} matchCount={matchCount} totalCount={listWords.length} />
+        <>
+          <div className={`learn__search${hasLists ? " learn__search--lists" : ""}`}>
+            <VocabSearch
+              value={query}
+              onChange={setQuery}
+              matchCount={matchCount}
+              totalCount={listWords.length}
+              {...(isTyped && {
+                placeholder: "Search by term, concept, definition…",
+                label: "Search terms and concepts",
+                noun: "item",
+              })}
+            >
+              {sections.length > 1 && (
+                <nav className="learn__jump" aria-label="Jump to a table">
+                  <span className="learn__jump-label">Jump to</span>
+                  {sections.map((section) => (
+                    <button
+                      key={section.key}
+                      type="button"
+                      className="learn__jump-link"
+                      onClick={() => jumpTo(section.key)}
+                    >
+                      {section.title}
+                    </button>
+                  ))}
+                </nav>
+              )}
+            </VocabSearch>
           </div>
-          <div className="learn__main">{renderContent()}</div>
-          {hasLists && (
-            <aside className="learn__sidebar">
-              <ListToggles
-                lists={lists}
-                counts={listCounts}
-                selected={shownLists}
-                onToggle={toggleList}
-                onToggleAll={toggleAllLists}
-              />
-            </aside>
-          )}
-        </div>
+          {sections.map(renderSection)}
+        </>
       ) : (
         <p className="learn__empty">This study set has no words yet.</p>
       )}

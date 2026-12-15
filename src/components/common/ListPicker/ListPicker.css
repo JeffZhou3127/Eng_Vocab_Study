@@ -151,8 +151,17 @@ html:has(.list-picker[open]) {
 }
 
 .list-picker__count {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   font-size: 0.85rem;
+  line-height: 1.3;
   color: var(--text-muted);
+  text-align: right;
+}
+
+.list-picker__count-line {
+  white-space: nowrap;
 }
 
 .list-picker__actions {

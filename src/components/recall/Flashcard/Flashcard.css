@@ -76,6 +76,26 @@
   overflow-wrap: anywhere;
 }
 
+/* A concept card's question, on the front. */
+.flashcard__prompt-text {
+  max-height: 75%;
+  margin: 0;
+  overflow-y: auto;
+  font-family: var(--font-heading);
+  font-size: clamp(1.3rem, 3.4vw, 1.7rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* The same question, repeated above the answer on the back. */
+.flashcard__asked {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+
 .flashcard__question {
   font-size: 0.95rem;
   font-weight: 600;

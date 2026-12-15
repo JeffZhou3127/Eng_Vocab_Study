@@ -1,0 +1,121 @@
+Unit,Type,Number,Term,Definition
+Chemistry,Concept,1,Experimental design,"Identify the independent/dependent variable, control/experimental group, and constants."
+Chemistry,Concept,2,Graph analysis,"Interpret and analyze graphs to identify trends, patterns, and relationships."
+Chemistry,Concept,3,Subatomic particle calculations,"Calculate the number of subatomic particles (protons, neutrons, and electrons) for an atom."
+Chemistry,Concept,4,Atom diagram,Draw and label an atom and its subatomic particles.
+Chemistry,Concept,5,Ions vs. isotopes,Define ion and isotope and describe the difference between each.
+Chemistry,Concept,6,Types of chemical bonds,"Differentiate between the 3 types of chemical bonds (covalent bond, ionic bond, and hydrogen bond)."
+Chemistry,Concept,7,Water polarity,Explain what makes a water molecule polar.
+Chemistry,Concept,8,Cohesion vs. adhesion,Differentiate between cohesion and adhesion.
+Chemistry,Concept,9,What water can dissolve,List what types of molecules/compounds can and cannot be dissolved by water.
+Chemistry,Concept,10,Components of a solution,"Identify the components of a solution (solute, solvent, solution)."
+Chemistry,Concept,11,Properties of water,"Describe how the water properties of density, high specific heat, and high heat of vaporization influence biological organisms."
+Chemistry,Concept,12,"Acids, bases, and pH",Compare and contrast acids and bases and describe how pH is calculated.
+Chemistry,Concept,13,Four macromolecules,"Name and describe the 4 groups of macromolecules (carbohydrates, lipids, proteins, and nucleic acids)."
+Chemistry,Concept,14,"Macromolecule monomers, functions, examples","Identify the monomer, function, and an example of each type of macromolecule."
+Chemistry,Concept,15,Reactants and products,Identify the reactants and products in a chemical equation.
+Chemistry,Concept,16,Purpose of enzymes,Explain the purpose of enzymes.
+Chemistry,Concept,17,How enzymes work,Explain how an enzyme works.
+Chemistry,Concept,18,Factors affecting enzymes,Identify 4 factors that affect enzyme function and describe what happens to enzyme functionality when optimal conditions are not met.
+Chemistry,Concept,19,Catalase and hydrogen peroxide,Describe the chemical reaction for the digestion of hydrogen peroxide by catalase.
+Chemistry,Vocabulary,1,molecule,two or more atoms held together by covalent bonds
+Chemistry,Vocabulary,2,ionic bond,chemical bond formed through the electrical attraction between oppositely charged ions
+Chemistry,Vocabulary,3,covalent bond,chemical bond formed when two atoms share one or more pairs of electrons
+Chemistry,Vocabulary,4,hydrogen bond,attraction between a slightly positive hydrogen atom and a slightly negative atom
+Chemistry,Vocabulary,5,cohesion,attraction between molecules of the same substance
+Chemistry,Vocabulary,6,adhesion,attraction between molecules of different substances
+Chemistry,Vocabulary,7,solution,mixture that is consistent throughout
+Chemistry,Vocabulary,8,solvent,substance that dissolves other substances (solutes) to make a solution
+Chemistry,Vocabulary,9,solute,substance that is dissolved by another substance (solvent) to make a solution
+Chemistry,Vocabulary,10,monomer,"small, simple molecules that can join together with other similar molecules to form large, complex chains"
+Chemistry,Vocabulary,11,polymer,"large molecule made of many smaller, identical repeating molecules linked together in long chains"
+Chemistry,Vocabulary,12,reactant,substance that is changed by a chemical reaction
+Chemistry,Vocabulary,13,product,substance formed by a chemical reaction
+Chemistry,Vocabulary,14,equilibrium,condition in which reactants and products of a chemical reaction are formed at the same rate
+Chemistry,Vocabulary,15,activation energy,energy input necessary to initiate/start a chemical reaction
+Chemistry,Vocabulary,16,exothermic,chemical reaction that produces a net release of energy (often in the form of heat)
+Chemistry,Vocabulary,17,endothermic,chemical reaction that requires a net input of energy (often in the form of light)
+Chemistry,Vocabulary,18,catalyst,substance that decreases the activation energy needed and increases reaction rate in a chemical reaction
+Chemistry,Vocabulary,19,enzyme,special protein that speeds up chemical reactions for organisms
+Chemistry,Vocabulary,20,substrate,specific starting molecule that an enzyme binds to during a chemical reaction
+Cells & Human Body,Concept,1,Prokaryotic vs. eukaryotic cells,Differentiate between prokaryotic and eukaryotic cells.
+Cells & Human Body,Concept,2,Cell theory,List the three parts of the cell theory.
+Cells & Human Body,Concept,3,Levels of organization (body),"Organize the following terms in order of complexity: cells, tissues, organs, organ systems, and organism."
+Cells & Human Body,Concept,4,Human organ systems,"List and describe the key structures and functions of the following human organ systems: respiratory, circulatory, digestive, nervous, endocrine, lymphatic, skeletal, muscular, excretory, and integumentary."
+Cells & Human Body,Concept,5,Feedback loops,Describe and differentiate between the two types of feedback loops: negative and positive feedback.
+Cells & Human Body,Vocabulary,1,cytoplasm,jelly-like substance inside cells (and some cell organelles) that contains molecules
+Cells & Human Body,Vocabulary,2,organelle,specialized membrane-bound structure that performs a distinct process within a cell
+Cells & Human Body,Vocabulary,3,prokaryotic cell,cell that does not have a nucleus or membrane-bound organelles
+Cells & Human Body,Vocabulary,4,eukaryotic cell,cell that has a nucleus and membrane-bound organelles
+Cells & Human Body,Vocabulary,5,cell membrane,double layer of phospholipids that forms a boundary between cell and surrounding environment and controls the passage of materials into and out of a cell
+Cells & Human Body,Vocabulary,6,phospholipid,"molecule that forms double layered cell membrane; consists of a glycerol, a phosphate group, and two fatty acids"
+Cells & Human Body,Vocabulary,7,selective permeability,ability to allow certain materials to cross a barrier or membrane
+Cells & Human Body,Vocabulary,8,nucleus,organelle that stores most of a cell's DNA
+Cells & Human Body,Vocabulary,9,ribosome,organelle that links amino acids together to form proteins
+Cells & Human Body,Vocabulary,10,mitochondria,organelle that supplies energy to the cell; site of cellular respiration
+Cells & Human Body,Vocabulary,11,chloroplast,organelle that converts solar energy into chemical energy; site of photosynthesis
+Cells & Human Body,Vocabulary,12,cell determination,process by which stem cells commit to developing into only one type of cell
+Cells & Human Body,Vocabulary,13,cell differentiation,process by which stem cells develop into their mature form and function
+Cells & Human Body,Vocabulary,14,stem cell,cell that can divide for long periods of time while remaining undifferentiated
+Cells & Human Body,Vocabulary,15,tissue,group of cells that work together to perform a similar function
+Cells & Human Body,Vocabulary,16,organ,group of different types of tissues that work together to perform a specific function or related functions
+Cells & Human Body,Vocabulary,17,organ system,two or more organs that work in a coordinated way to carry out similar functions
+Cells & Human Body,Vocabulary,18,clone,genetically identical copy of a single gene or an entire organism
+Cells & Human Body,Vocabulary,19,genetic engineering,process of changing an organism's DNA to give the organism a new trait
+Cells & Human Body,Vocabulary,20,gene therapy,procedure to treat a disease in which a defective or missing gene is replaced or a new gene is inserted into a patient's genome
+Ecology,Concept,1,Ecological levels of organization,Define and list the six ecological levels of organization in order of size and complexity.
+Ecology,Concept,2,Keystone species,Describe the role of keystone species in an ecosystem and provide examples of specific keystone species and how they impact their respective ecosystems.
+Ecology,Concept,3,Importance of producers,Describe the importance of producers to ecosystems.
+Ecology,Concept,4,Trophic and consumer levels,"Identify an organism's trophic level (1st, 2nd, 3rd, etc.), consumer level (primary consumer, secondary consumer, etc.), and consumer type (herbivore, primary carnivore, secondary carnivore, etc.) based on its position in a food chain or food web."
+Ecology,Concept,5,Energy pyramid calculations,Calculate the amount of energy that is passed from one trophic level to the next in an energy pyramid.
+Ecology,Concept,6,Species interactions,"Describe the different species interactions (predation, competition, mutualism, parasitism, commensalism) and differentiate between interspecific and intraspecific interactions."
+Ecology,Concept,7,Climate factors and zones,"Describe how the following factors influence climate (proximity to large bodies of water and mountains) and identify the three different climate zones based on latitude (tropical, temperate, polar)."
+Ecology,Concept,8,Climographs,Read and interpret a climograph.
+Ecology,Concept,9,Carrying capacity and limiting factors,Define carrying capacity and differentiate between density-dependent and density-independent limiting factors and provide examples of each.
+Ecology,Vocabulary,1,population,all of the individuals of a species that live in the same area
+Ecology,Vocabulary,2,community,collection of all the different populations that live in one area
+Ecology,Vocabulary,3,ecosystem,interconnected community of organisms and physical/chemical conditions interacting together in an area
+Ecology,Vocabulary,4,biome,regional or global community of organisms characterized by the climate and plant communities that thrive there
+Ecology,Vocabulary,5,biotic,living (or once living) components of an ecosystem that influence other organisms
+Ecology,Vocabulary,6,abiotic,physical and chemical elements of an ecosystem (non-living)
+Ecology,Vocabulary,7,biodiversity,"variety of life (genetic, species, or ecosystem) that can be found in an area"
+Ecology,Vocabulary,8,keystone species,"species that has a large effect on its ecosystem, often leading to a trophic cascade"
+Ecology,Vocabulary,9,autotroph,organism that obtains its energy from abiotic sources (sunlight or inorganic chemicals)
+Ecology,Vocabulary,10,heterotroph,organism that obtains its energy and nutrients by consuming other organisms
+Ecology,Vocabulary,11,detritivore,organism that eats dead organic matter
+Ecology,Vocabulary,12,decomposer,"organism that breaks down organic matter into simpler compounds, returning nutrients to an ecosystem"
+Ecology,Vocabulary,13,generalist,consumer that does not rely on a single source of prey for food
+Ecology,Vocabulary,14,habitat,specific physical space where an organism lives and resources needed for survival
+Ecology,Vocabulary,15,ecological niche,specific functional role that an organism holds within its ecosystem
+Ecology,Vocabulary,16,competition,ecological relationship in which two organisms attempt to obtain the same resource
+Ecology,Vocabulary,17,predation,process by which one organism hunts and kills another organism for food
+Ecology,Vocabulary,18,mutualism,ecological relationship between two species in which each species benefits from the interaction
+Ecology,Vocabulary,19,commensalism,ecological relationship in which one species benefits but the other species is unaffected
+Ecology,Vocabulary,20,parasitism,ecological relationship in which one organism benefits by harming another organism
+Evolution,Concept,1,Darwin's natural selection,"Describe the four principles of Darwin's theory of natural selection (variation, overproduction, adaptation, and descent with modification)."
+Evolution,Concept,2,Speciation and reproductive isolation,"Describe the process of speciation and the four mechanisms of reproductive isolation (behavioral, geographic, temporal, and mechanical)."
+Evolution,Concept,3,Hardy-Weinberg calculations,Calculate allele frequencies and genotype frequencies using the allele frequency equation and the Hardy-Weinberg Equilibrium model equations.
+Evolution,Concept,4,Patterns of natural selection,"Describe how natural selection affects the phenotypic distribution of a population (directional selection, stabilizing selection, and disruptive selection)."
+Evolution,Concept,5,Gene flow vs. genetic drift,Differentiate between gene flow and genetic drift.
+Evolution,Concept,6,Evolutionary patterns,"Describe the six evolutionary patterns (coevolution, convergent evolution, divergent evolution, punctuated equilibrium, gradualism, and adaptive radiation)."
+Evolution,Concept,7,Anatomical evidence for evolution,"Differentiate between the different anatomical structures that are used as evolutionary evidence (homologous structures, analogous structures, and vestigial structures)."
+Evolution,Vocabulary,1,variation,differences in physical traits of individuals in a population
+Evolution,Vocabulary,2,adaptation,inherited trait that is selected for over time because it allows organisms to better survive in their environment
+Evolution,Vocabulary,3,heritability,ability of a trait to be passed from one generation to the next
+Evolution,Vocabulary,4,fitness,organism's ability to survive and reproduce in its environment
+Evolution,Vocabulary,5,mutation,change in the DNA sequence
+Evolution,Vocabulary,6,speciation,evolution of two or more species from one ancestral species
+Evolution,Vocabulary,7,gene pool,collection of alleles found in all of the individuals of a population
+Evolution,Vocabulary,8,directional selection,pathway of natural selection in which one extreme phenotype is selected over the intermediate phenotype
+Evolution,Vocabulary,9,stabilizing selection,pathway of natural selection in which the intermediate phenotype is selected over phenotypes at both extremes
+Evolution,Vocabulary,10,disruptive selection,pathway of natural selection in which both extreme phenotypes are selected over the intermediate phenotype
+Evolution,Vocabulary,11,gene flow,physical movement of alleles from one population to another due to migration
+Evolution,Vocabulary,12,genetic drift,change in allele frequencies due to random chance
+Evolution,Vocabulary,13,sexual selection,selection in which certain traits enhance mating success
+Evolution,Vocabulary,14,convergent evolution,"evolution toward similar characteristics in unrelated species, resulting from adaptations to similar environmental conditions"
+Evolution,Vocabulary,15,divergent evolution,"evolution of one or more closely related species into different species, resulting from adaptations to different environmental conditions"
+Evolution,Vocabulary,16,coevolution,process where two or more species mutually influence each other's evolutionary path through reciprocal selective pressures
+Evolution,Vocabulary,17,biogeography,study of the distribution of organisms around the world
+Evolution,Vocabulary,18,homologous structures,body part that is similar in structure on different organisms but performs different functions
+Evolution,Vocabulary,19,analogous structures,body part that is similar in function as a body part of another organism but is structurally different
+Evolution,Vocabulary,20,vestigial structures,remnants of an organ or structure that functioned in an earlier ancestor

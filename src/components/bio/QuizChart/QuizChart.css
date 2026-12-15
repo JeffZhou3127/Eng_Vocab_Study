@@ -1,0 +1,114 @@
+.quiz-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.quiz-chart__svg {
+  width: 100%;
+  height: auto;
+}
+
+.quiz-chart__grid {
+  stroke: var(--card-rule);
+  stroke-width: 1;
+}
+
+.quiz-chart__zero {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.quiz-chart__axis {
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+}
+
+.quiz-chart__tick {
+  font-family: var(--font-body);
+  font-size: 12px;
+  fill: var(--text-muted);
+}
+
+.quiz-chart__axis-label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.quiz-chart__line {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.quiz-chart__line--dashed {
+  stroke-dasharray: 8 6;
+}
+
+.quiz-chart__bar {
+  fill: var(--tone);
+  stroke: var(--card-bg);
+  stroke-width: 2;
+}
+
+.quiz-chart__tone--1 {
+  --tone: var(--chart-1);
+}
+.quiz-chart__tone--2 {
+  --tone: var(--chart-2);
+}
+.quiz-chart__tone--3 {
+  --tone: var(--chart-3);
+}
+.quiz-chart__tone--4 {
+  --tone: var(--chart-4);
+}
+
+.quiz-chart__level {
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+  opacity: 0.75;
+}
+
+.quiz-chart__marker {
+  fill: var(--card-bg);
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.quiz-chart__marker-label {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.quiz-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--text);
+  list-style: none;
+}
+
+.quiz-chart__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quiz-chart__swatch {
+  width: 28px;
+  height: 12px;
+}

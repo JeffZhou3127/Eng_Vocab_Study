@@ -1,0 +1,76 @@
+/* The popover is placed against the card's note row (the nearest positioned
+   box), so it spans the card's width just under the button. */
+.set-note {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.set-note__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 4px 2px 8px;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--note);
+  background: color-mix(in srgb, var(--note) 12%, transparent);
+  border: 0;
+  border-radius: 999px;
+  cursor: help;
+}
+
+.set-note__button:focus-visible {
+  outline: 2px solid var(--note);
+  outline-offset: 2px;
+}
+
+.set-note__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--on-color);
+  background: var(--note);
+  border-radius: 50%;
+}
+
+.set-note__popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: -6px;
+  right: -6px;
+  z-index: 2;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text);
+  text-align: left;
+  background: var(--card-bg);
+  border: 1px solid color-mix(in srgb, var(--note) 45%, var(--card-border));
+  border-left: 4px solid var(--note);
+  border-radius: 10px;
+  box-shadow: var(--shadow-raised);
+  cursor: default;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.15s ease,
+    visibility 0.15s ease;
+}
+
+.set-note:hover .set-note__popover,
+.set-note:focus-within .set-note__popover,
+.set-note--open .set-note__popover {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .set-note__popover {
+    transition: none;
+  }
+}

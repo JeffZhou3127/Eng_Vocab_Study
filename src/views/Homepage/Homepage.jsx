@@ -6,7 +6,7 @@ import CourseFilter from "../../components/studySets/CourseFilter/CourseFilter.j
 import SetTabs from "../../components/studySets/SetTabs/SetTabs.jsx";
 import ReviewMethodModal from "../../components/reviewMethods/ReviewMethodModal/ReviewMethodModal.jsx";
 import { studySets, getStudySetBySlug } from "../../data/studySets.js";
-import { courses, courseList } from "../../data/courses.js";
+import { courseList } from "../../data/courses.js";
 import { getSetColor } from "../../utils/setColor.js";
 import { matchesStudySetQuery } from "../../utils/studySetSearch.js";
 import "./Homepage.css";
@@ -29,19 +29,8 @@ const getSetTab = (set) => {
 
 const isInTab = (set, tab) => tab === "all" || getSetTab(set) === tab;
 
-// Every card on the homepage: the study sets, then a disabled placeholder for
-// a set that isn't ready yet.
-const homepageSets = [
-  ...studySets.map((set) => ({ ...set, key: set.slug, color: getSetColor(set.id) })),
-  {
-    key: "bio-midterms",
-    title: "Bio Midterms",
-    description: "Coming soon",
-    course: courses.coreBiologyAcc,
-    color: getSetColor(studySets.length + 1),
-    disabled: true,
-  },
-];
+// Every card on the homepage: one per study set.
+const homepageSets = studySets.map((set) => ({ ...set, key: set.slug, color: getSetColor(set.id) }));
 
 // At this screen width and below, the tabs show their short labels,
 // stretched across their own row (so the toolbar uses its narrow layout).
@@ -241,6 +230,7 @@ const Homepage = () => {
               title={set.title}
               description={set.description}
               credits={set.credits}
+              note={set.note}
               course={set.course}
               color={set.color}
               disabled={set.disabled}

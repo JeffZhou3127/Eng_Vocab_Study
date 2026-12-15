@@ -21,9 +21,18 @@ export const studySets = [
     id: 2,
     slug: "Vocab_Lists_1-6",
     title: "Vocab Lists 1-6",
-    description: "Practice all the Vocab Lists for midterms, definitions only",
+    description: "Practice all the Vocab Lists for midterms, definitions only.",
     course: courses.english9Acc,
     credits: [{ name: "Jeff Zhou", roles: ["Programmer", "Designer"] }],
+  },
+  {
+    id: 3,
+    slug: "bioMidterms",
+    title: "Bio Midterms",
+    description: "Study biology concepts from the Chemistry of Life to the Cycling of Matter.",
+    course: courses.coreBiologyAcc,
+    credits: [{ name: "Jeff Zhou", roles: ["Programmer", "Designer"] }],
+    note: "This study set is based on NGSS (Next Generation Science Standards). Because of the modified curriculum due to CORE projects and other factors, this set is not 100% accurate. For concepts that are not covered, try your best to answer it, and make sure you have the fundamental idea.",
   },
 ];
 

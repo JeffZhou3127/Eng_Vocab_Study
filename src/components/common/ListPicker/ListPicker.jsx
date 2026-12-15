@@ -5,8 +5,11 @@ import "./ListPicker.css";
 // list names in order, `initialSelected` the ones checked when it opens.
 // Continue calls onConfirm with the checked names (in list order) and is
 // disabled while none are checked. The × button, Escape and a backdrop click
-// close it and call onCancel.
-const ListPicker = ({ lists, counts, initialSelected, onConfirm, onCancel }) => {
+// close it and call onCancel. `counts` maps each list to its number of words;
+// a set with several kinds of rows passes `kinds` instead, as
+// [{ noun, counts }], each kind's count on its own line in a list's row. `listNoun`
+// names the lists ("unit" for Bio Midterms).
+const ListPicker = ({ lists, counts, kinds, listNoun = "list", initialSelected, onConfirm, onCancel }) => {
   const dialogRef = useRef(null);
   const [selected, setSelected] = useState(() => new Set(initialSelected));
   const allSelected = selected.size === lists.length;
@@ -39,7 +42,12 @@ const ListPicker = ({ lists, counts, initialSelected, onConfirm, onCancel }) => 
     if (event.target === dialogRef.current) closeDialog();
   };
 
-  const wordCount = lists.reduce((sum, list) => sum + (selected.has(list) ? counts[list] : 0), 0);
+  const countKinds = kinds ?? [{ noun: "word", counts }];
+  const describe = (total) => (kind) => `${total(kind)} ${kind.noun}${total(kind) === 1 ? "" : "s"}`;
+  const describeList = (list) => countKinds.map(describe((kind) => kind.counts[list] ?? 0));
+  const describeTotal = countKinds
+    .map(describe((kind) => lists.reduce((sum, list) => sum + (selected.has(list) ? (kind.counts[list] ?? 0) : 0), 0)))
+    .join(" · ");
 
   return (
     <dialog
@@ -54,9 +62,9 @@ const ListPicker = ({ lists, counts, initialSelected, onConfirm, onCancel }) => 
           ×
         </button>
         <h2 id="list-picker-title" className="list-picker__title">
-          <span className="list-picker__highlight">Choose the lists to study</span>
+          <span className="list-picker__highlight">Choose the {listNoun}s to study</span>
         </h2>
-        <p className="list-picker__subtitle">Click a list to select or unselect it.</p>
+        <p className="list-picker__subtitle">Click a {listNoun} to select or unselect it.</p>
         <div className="list-picker__lists">
           {lists.map((list) => (
             <button
@@ -69,7 +77,11 @@ const ListPicker = ({ lists, counts, initialSelected, onConfirm, onCancel }) => 
               <span className="list-picker__check" aria-hidden="true" />
               <span className="list-picker__name">{list}</span>
               <span className="list-picker__count">
-                {counts[list]} {counts[list] === 1 ? "word" : "words"}
+                {describeList(list).map((text) => (
+                  <span key={text} className="list-picker__count-line">
+                    {text}
+                  </span>
+                ))}
               </span>
             </button>
           ))}
@@ -79,7 +91,7 @@ const ListPicker = ({ lists, counts, initialSelected, onConfirm, onCancel }) => 
             {allSelected ? "Unselect all" : "Select all"}
           </button>
           <span className="list-picker__total">
-            {wordCount} {wordCount === 1 ? "word" : "words"}
+            {describeTotal}
           </span>
           <button
             type="button"
