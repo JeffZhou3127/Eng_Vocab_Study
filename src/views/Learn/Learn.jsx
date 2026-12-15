@@ -12,10 +12,19 @@ import { matchesVocabQuery } from "../../utils/vocabSearch.js";
 import "./Learn.css";
 
 // The tables of a set whose words have a `type` (the Bio Midterms review
-// CSVs), in this order. Types not listed here get no table.
+// CSVs), in this order. Types not listed here get no table. `description`
+// (optional) shows under the table's heading.
 const TYPED_SECTIONS = [
   { key: "Vocabulary", title: "Vocab", noun: "term", wordLabel: "Term", definitionLabel: "Definition" },
-  { key: "Concept", title: "Concepts", noun: "concept", wordLabel: "Concept", definitionLabel: "Description" },
+  {
+    key: "Concept",
+    title: "Concepts",
+    noun: "concept",
+    wordLabel: "Concept",
+    definitionLabel: "Description",
+    description:
+      "Below are guidelines on what concepts to prepare for. It doesn't go into each concept with detail. The best way to practice these is to use the recall and context study methods.",
+  },
 ];
 
 // The lists in a group of words, in order, with how many words each has.
@@ -111,6 +120,7 @@ const Learn = () => {
         aria-label={section.title}
       >
         {section.title && <h2 className="learn__section-title">{section.title}</h2>}
+        {section.description && <p className="learn__section-description">{section.description}</p>}
         <div className={`learn__body${sectionHasLists ? " learn__body--lists" : ""}`}>
           <div className="learn__main">{renderTable(section)}</div>
           {sectionHasLists && (

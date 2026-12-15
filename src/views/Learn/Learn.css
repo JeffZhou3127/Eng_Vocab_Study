@@ -101,6 +101,14 @@
   color: var(--text);
 }
 
+.learn__section-description {
+  max-width: 70ch;
+  margin: -6px 0 16px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
 /* Tables with lists: the list toggles sit in a sticky column right of the
    table, starting level with its top. The search stays as wide as the tables
    when any of them has that column. */
