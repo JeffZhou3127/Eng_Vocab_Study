@@ -2,7 +2,28 @@
 // `question` is asked when the card shows the word (or root); `reverseQuestion`
 // when it shows the answer instead. Only `reversible` fields get reversed cards.
 // `answerLabel` names the answer on the back of the card.
+// `deckSize` (optional) caps how many cards one session draws.
+// Fields marked `typed` are only offered for sets whose words have a `type`
+// (Bio Midterms), and those sets get only them: Concepts tests each Concept
+// row's questions from conceptQuestions.js, Vocab the Vocabulary rows' definitions.
 export const recallFields = [
+  {
+    key: "concepts",
+    label: "Concepts",
+    answerLabel: "Answer",
+    deckSize: 50,
+    typed: true,
+    reversible: false,
+  },
+  {
+    key: "vocab",
+    label: "Vocab",
+    answerLabel: "Definition",
+    question: "What is the definition?",
+    reverseQuestion: "Which term has this definition?",
+    reversible: true,
+    typed: true,
+  },
   {
     key: "partOfSpeech",
     label: "Part of speech",
@@ -45,6 +66,9 @@ export const recallFields = [
 ];
 
 export const DEFAULT_RECALL_FIELD = "definition";
+
+// The default for typed sets.
+export const DEFAULT_TYPED_RECALL_FIELD = "concepts";
 
 export const getRecallField = (key) =>
   recallFields.find((field) => field.key === key) ?? recallFields.find((field) => field.key === DEFAULT_RECALL_FIELD);

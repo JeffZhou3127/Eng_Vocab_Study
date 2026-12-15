@@ -31,6 +31,7 @@
   --method-recall: #22a06b;
   --method-context: #9150d0;
   --method-exam: #d9a400;
+  --note: #2f6fd0;
 
   /* Course pill colors on study set cards (see src/data/courses.js). */
   --course-english-9-acc: #e0565b;
@@ -89,6 +90,7 @@
     --method-recall: #4cc98f;
     --method-context: #b989f2;
     --method-exam: #f5c542;
+    --note: #6aa3ff;
 
     --course-english-9-acc: #ff7b80;
     --course-core-biology-acc: #5fd38a;

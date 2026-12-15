@@ -1,4 +1,5 @@
 .study-set-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -81,6 +82,18 @@
     var(--card-rule) calc(1.6em - 1px),
     var(--card-rule) 1.6em
   );
+}
+
+/* Holds the set's note button; its popover spans this row's width. */
+.study-set-card__note {
+  position: relative;
+  display: flex;
+  margin-top: 10px;
+}
+
+/* Lifts the card over its neighbors while its note's popover shows. */
+.study-set-card:has(.set-note:hover, .set-note:focus-within, .set-note--open) {
+  z-index: 1;
 }
 
 .study-set-card__course {

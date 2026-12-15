@@ -32,6 +32,7 @@ export const studySets = [
     description: "Study biology concepts from the Chemistry of Life to the Cycling of Matter.",
     course: courses.coreBiologyAcc,
     credits: [{ name: "Jeff Zhou", roles: ["Programmer", "Designer"] }],
+    note: "This study set is based on NGSS (Next Generation Science Standards). Because of the modified curriculum due to CORE projects and other factors, this set is not 100% accurate. For concepts that are not covered, try your best to answer it, and make sure you have the fundamental idea.",
   },
 ];
 

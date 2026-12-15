@@ -230,6 +230,7 @@ const Homepage = () => {
               title={set.title}
               description={set.description}
               credits={set.credits}
+              note={set.note}
               course={set.course}
               color={set.color}
               disabled={set.disabled}

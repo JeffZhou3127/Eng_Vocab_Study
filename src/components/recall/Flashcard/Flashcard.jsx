@@ -31,7 +31,9 @@ const Answer = ({ card }) => {
 // recallFields. It is a div with role="button" because the answer can hold
 // lists, which a <button> may not contain. Space is handled by the Recall view
 // for the whole page; Enter is handled here. When `flashColor` is set the card
-// flashes that color (the rating just picked).
+// flashes that color (the rating just picked). A concept card (with `prompt`)
+// shows its question on the front under the concept's name, and repeats the
+// question above the answer on the back.
 const Flashcard = ({ card, field, flipped, flashColor = null, onFlip }) => {
   const handleKeyDown = (event) => {
     if (event.key === "Enter") {
@@ -57,20 +59,28 @@ const Flashcard = ({ card, field, flipped, flashColor = null, onFlip }) => {
     >
       <div className="flashcard__inner">
         <div className="flashcard__face flashcard__face--front" aria-hidden={flipped}>
-          {card.reversed ? (
+          {card.prompt ? (
+            <>
+              <span className="flashcard__question">{card.term}</span>
+              <p className="flashcard__prompt-text">{card.prompt}</p>
+            </>
+          ) : card.reversed ? (
             <div className="flashcard__prompt">
               <Answer card={card} />
             </div>
           ) : (
             <Term card={card} />
           )}
-          <span className="flashcard__question">{card.reversed ? reverseQuestion : question}</span>
+          {!card.prompt && (
+            <span className="flashcard__question">{card.reversed ? reverseQuestion : question}</span>
+          )}
         </div>
         <div className="flashcard__face flashcard__face--back" aria-hidden={!flipped}>
           <div className="flashcard__back-header">
             {card.reversed ? <span /> : <Term card={card} small />}
             <span className="flashcard__label">{revealedLabel}</span>
           </div>
+          {card.prompt && <p className="flashcard__asked">{card.prompt}</p>}
           <div className="flashcard__answer">
             {card.reversed ? <Term card={card} /> : <Answer card={card} />}
           </div>

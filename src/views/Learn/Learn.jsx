@@ -15,7 +15,6 @@ import "./Learn.css";
 // CSVs), in this order. Types not listed here get no table. `description`
 // (optional) shows under the table's heading.
 const TYPED_SECTIONS = [
-  { key: "Vocabulary", title: "Vocab", noun: "term", wordLabel: "Term", definitionLabel: "Definition" },
   {
     key: "Concept",
     title: "Concepts",
@@ -25,6 +24,7 @@ const TYPED_SECTIONS = [
     description:
       "Below are guidelines on what concepts to prepare for. It doesn't go into each concept with detail. The best way to practice these is to use the recall and context study methods.",
   },
+  { key: "Vocabulary", title: "Vocab", noun: "term", wordLabel: "Term", definitionLabel: "Definition" },
 ];
 
 // The lists in a group of words, in order, with how many words each has.
@@ -38,7 +38,7 @@ const countLists = (words) => {
 
 // Shows every word of a study set in a table, with a search box that filters
 // it as the user types. A set whose words have a `type` gets one table per
-// type (Vocab, then Concepts). A table whose words come from more than one
+// type (Concepts, then Vocab). A table whose words come from more than one
 // `list` also gets a side panel of buttons that show or hide each list, kept
 // separately per table. The set comes from ?set=<slug>.
 const Learn = () => {
