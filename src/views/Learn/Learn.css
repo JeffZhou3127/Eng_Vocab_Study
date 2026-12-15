@@ -47,8 +47,26 @@
   border-radius: 14px;
 }
 
-/* Sets with lists: the search sits on its own row, and the list toggles in a
-   sticky column right of the table, starting level with its top. */
+/* Sets with typed words get one section per table, under its own heading. */
+.learn__section + .learn__section {
+  margin-top: 40px;
+}
+
+.learn__section-title {
+  margin: 24px 0 14px;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Tables with lists: the list toggles sit in a sticky column right of the
+   table, starting level with its top. The search stays as wide as the tables
+   when any of them has that column. */
+.learn__search--lists {
+  margin-right: calc(220px + 24px);
+}
+
 .learn__body--lists {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 220px;
@@ -56,28 +74,27 @@
   column-gap: 24px;
 }
 
-.learn__body--lists .learn__search {
-  grid-area: 1 / 1;
-}
-
 .learn__body--lists .learn__main {
-  grid-area: 2 / 1;
+  grid-area: 1 / 1;
   min-width: 0;
 }
 
 .learn__sidebar {
-  grid-area: 2 / 2;
+  grid-area: 1 / 2;
   position: sticky;
   top: 16px;
 }
 
 @media (max-width: 900px) {
+  .learn__search--lists {
+    margin-right: 0;
+  }
+
   .learn__body--lists {
     grid-template-columns: minmax(0, 1fr);
   }
 
   /* Above the table, though it comes after it in the markup. */
-  .learn__body--lists .learn__search,
   .learn__body--lists .learn__main,
   .learn__sidebar {
     grid-area: auto;
