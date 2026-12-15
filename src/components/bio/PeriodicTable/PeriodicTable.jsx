@@ -95,13 +95,21 @@ const PeriodicTable = ({ onClose }) => {
   );
 };
 
-// The button that opens the table, for questions about atoms and ions.
+// The button that opens the table, for questions about atoms and ions. It
+// looks like a small element tile with a two-line label, tinted in the
+// page's method color, and pulses once when the question appears.
 export const PeriodicTableButton = () => {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button type="button" className="periodic-table__open" onClick={() => setOpen(true)}>
-        Periodic table
+        <span className="periodic-table__open-tile" aria-hidden="true">
+          <span className="periodic-table__open-number">6</span>C
+        </span>
+        <span className="periodic-table__open-text">
+          <span className="periodic-table__open-title">Open the periodic table</span>
+          <span className="periodic-table__open-subtitle">Look up atomic numbers and masses</span>
+        </span>
       </button>
       {open && <PeriodicTable onClose={() => setOpen(false)} />}
     </>
