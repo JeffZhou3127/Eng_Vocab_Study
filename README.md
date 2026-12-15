@@ -8,8 +8,17 @@ Each study set can be reviewed four ways:
 
 - **Learn**: browse every word in a table with its part of speech and definition, plus roots, synonyms and antonyms when the set has them. A search box filters the table as you type, and the ⋮ menu hides or shows columns. Sets made of several lists also get a panel to show or hide each list.
 - **Recall**: flashcards. Choose what to be tested on (definition, roots, synonyms and so on), flip each card, and rate yourself: Don't remember, Close or Remembered. Cards you miss come back later in the deck, and a results ring shows how you did at the end. Sets made of several lists first ask which lists to study, and the results break down each list, marking the weakest one to practice next.
-- **Context**: a quiz of 5 to 25 questions mixing five types: is the word used correctly in a sentence, fill in the blank, synonyms and antonyms, roots and definitions. Some questions are multiple choice and some are typed. Typed answers that are close count as "close" rather than wrong. Sets made of several lists first ask which lists to study.
+- **Context**: a quiz of 5 to 50 questions mixing five types: is the word used correctly in a sentence, fill in the blank, synonyms and antonyms, roots and definitions. Some questions are multiple choice and some are typed. Typed answers that are close count as "close" rather than wrong. Sets made of several lists first ask which lists to study.
 - **Exam**: a full practice test in sections: matching definitions and parts of speech, roots, synonyms and antonyms, and a fill-in-the-blank story. Sections a set has no data for are left out. Submit it to get a score and a letter grade, with every wrong answer marked and corrected.
+
+### Concept sets
+
+Some sets (such as a science course's review) mix **concepts** with **vocab terms**, grouped into units. They work a little differently:
+
+- **Learn** shows a Concepts table and a Vocab table, each with its own unit panel, and buttons to jump between them.
+- **Recall** tests either Concepts (several questions written for each concept, 50 cards per session) or Vocab. A button ends the session early and shows the results.
+- **Context** is all multiple choice and can include graphs, climographs, food webs, cell diagrams, atom models and 3D molecules you can turn, plus a periodic table to open on atom questions. Choose to be quizzed on concepts, vocab or both.
+- **Exam** is 50 questions in one shuffled list: multiple choice, real-world vocab examples, drag and drop, sorting into groups and 1–3 free responses. Free responses get full credit automatically, and the results show how much of the score came from them.
 
 ## Getting started
 
@@ -57,7 +66,15 @@ Degenerate,1. verb; 2. noun,1. To become worse; 2. Somebody immoral
 - A divider row such as `Vocabulary List 1,,` starts a new list.
 - For a word with several meanings, number both cells the same way (`1. ...; 2. ...`).
 
-To show the set on the homepage, add an entry for it in `src/data/studySets.js` with a unique `id`, that slug, a title, a description, a `course` from `src/data/courses.js` and, optionally, an author. Set `disabled: true` to show it grayed out and unclickable.
+A concept set goes in `src/assets/studySets/bioMidterms/`, with `Type` set to `Concept` or `Vocabulary`:
+
+```csv
+Unit,Type,Number,Term,Definition
+Ecology,Concept,1,Energy pyramids,Only about 10% of energy passes to the next trophic level
+Ecology,Vocabulary,1,Producer,An organism that makes its own food
+```
+
+To show the set on the homepage, add an entry for it in `src/data/studySets.js` with a unique `id`, that slug, a title, a description, a `course` from `src/data/courses.js` and, optionally, an author. Set `disabled: true` to show it grayed out and unclickable, or add a `note` to show a "Note" button on its card.
 
 For a new course, add it to `src/data/courses.js` with a name and a color, and define that color as a `--course-…` variable in `src/index.css` for both light and dark mode.
 
@@ -65,6 +82,7 @@ Some features need extra content written for each set:
 
 - **Context** sentence questions use example sentences from `src/data/contextSentences.js`. Words without sentences still get the other question types.
 - **Exam** fill-in-the-blank stories come from `src/data/examStories.js`. Without stories, that section is left out.
+- **Concept sets** need questions for each concept: Recall's in `src/data/conceptQuestions.js`, Context's in `src/data/bio/bioQuestions.js`, and the Exam's drag-and-drop, sorting and free-response questions in `src/data/bio/bioExamQuestions.js`.
 
 Want a study set added but don't want to do it yourself? Ask Jeff, and have a Google Sheet or CSV file with the study data ready. Implementation is not guaranteed.
 
@@ -73,6 +91,7 @@ Want a study set added but don't want to do it yourself? Ask Jeff, and have a Go
 - [React 19](https://react.dev/) and [Vite](https://vite.dev/)
 - [React Router](https://reactrouter.com/) for pages
 - [Redux Toolkit](https://redux-toolkit.js.org/) for the study set data
+- [three.js](https://threejs.org/) for 3D molecule models
 - [oxlint](https://oxc.rs/docs/guide/usage/linter) for linting
 
 The app follows your device's light or dark mode setting.
