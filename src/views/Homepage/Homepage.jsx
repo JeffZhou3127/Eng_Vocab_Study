@@ -21,6 +21,13 @@ const TABS = [
   { id: "comingSoon", label: "Coming Soon", shortLabel: "Upcoming", noun: "upcoming sets" },
 ];
 
+// External links in the footer; each opens in a new tab.
+const FOOTER_LINKS = [
+  { label: "Propose a Study Set", href: "https://forms.gle/nDHXCuBKFE9c9Lwg6" },
+  { label: "Suggest a Feature", href: "https://forms.gle/TLqcg2kXS3yUXKh7A" },
+  { label: "Report a Bug", href: "https://forms.gle/Sv4LYyJYt3q5m8nA6" },
+];
+
 // The tab a set belongs to: disabled sets aren't ready yet, so they're coming soon.
 const getSetTab = (set) => {
   if (set.disabled) return "comingSoon";
@@ -245,6 +252,15 @@ const Homepage = () => {
           Have a study set you want here? Ask Jeff for more info. Be prepared to have a Google Sheet
           or CSV file with the study data.
         </p>
+        <ul className="homepage__links">
+          {FOOTER_LINKS.map((link) => (
+            <li key={link.label}>
+              <a className="homepage__link" href={link.href} target="_blank" rel="noreferrer">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
         <p className="homepage__note">Note: Implementation is not guaranteed</p>
       </footer>
       {selectedSet && (
