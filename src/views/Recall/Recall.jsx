@@ -5,6 +5,7 @@ import BackButton from "../../components/common/BackButton/BackButton.jsx";
 import Flashcard from "../../components/recall/Flashcard/Flashcard.jsx";
 import ListPicker from "../../components/common/ListPicker/ListPicker.jsx";
 import RecallResults from "../../components/recall/RecallResults/RecallResults.jsx";
+import TypedAnswer from "../../components/recall/TypedAnswer/TypedAnswer.jsx";
 import { getStudySetBySlug } from "../../data/studySets.js";
 import { getRecallField, DEFAULT_RECALL_FIELD, DEFAULT_TYPED_RECALL_FIELD } from "../../data/recallFields.js";
 import { recallRatings } from "../../data/recallRatings.js";
@@ -37,6 +38,17 @@ const tallyByList = (lists, deck, ratings) => {
 
 // How long the card flashes the rating's color before the next card shows.
 const FLASH_MS = 450;
+
+// Where the "Type answers" choice is remembered between visits.
+const TYPE_ANSWERS_KEY = "recall.typeAnswers";
+
+const readTypeAnswers = () => {
+  try {
+    return localStorage.getItem(TYPE_ANSWERS_KEY) === "true";
+  } catch {
+    return false;
+  }
+};
 
 // Flashcard review of a study set. The set comes from ?set=<slug>.
 const Recall = () => {
@@ -85,6 +97,18 @@ const Recall = () => {
   const [flipped, setFlipped] = useState(false);
   // Key of the rating whose color the card is flashing before it advances.
   const [flash, setFlash] = useState(null);
+  // Off by default: an ungraded box to type each answer before flipping.
+  const [typeAnswers, setTypeAnswers] = useState(readTypeAnswers);
+
+  const toggleTypeAnswers = () => {
+    const next = !typeAnswers;
+    setTypeAnswers(next);
+    try {
+      localStorage.setItem(TYPE_ANSWERS_KEY, String(next));
+    } catch {
+      // Storage can be unavailable (e.g. private mode); the choice just isn't kept.
+    }
+  };
 
   const field = getRecallField(fieldKey);
   const { deck, position, ratings, ended = false } = sessions[fieldKey] ?? { deck: [], position: 0, ratings: {} };
@@ -253,14 +277,26 @@ const Recall = () => {
                 </button>
               ))}
             </div>
-            {hasLists && (
-              <button type="button" className="recall__lists" onClick={() => setPickerOpen(true)}>
-                {selectedLists.length === lists.length
-                  ? `All ${listNoun}s`
-                  : `${selectedLists.length} of ${lists.length} ${listNoun}s`}
-                <span className="recall__lists-action">Change</span>
+            <div className="recall__toolbar-end">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={typeAnswers}
+                className={`recall__type-toggle${typeAnswers ? " recall__type-toggle--on" : ""}`}
+                onClick={toggleTypeAnswers}
+              >
+                <span className="recall__type-toggle-track" aria-hidden="true" />
+                Type answers
               </button>
-            )}
+              {hasLists && (
+                <button type="button" className="recall__lists" onClick={() => setPickerOpen(true)}>
+                  {selectedLists.length === lists.length
+                    ? `All ${listNoun}s`
+                    : `${selectedLists.length} of ${lists.length} ${listNoun}s`}
+                  <span className="recall__lists-action">Change</span>
+                </button>
+              )}
+            </div>
           </div>
           {finished ? (
             <RecallResults
@@ -284,6 +320,15 @@ const Recall = () => {
                   if (!flash) setFlipped(!flipped);
                 }}
               />
+              {typeAnswers && (
+                <TypedAnswer
+                  key={`typed:${fieldKey}:${card.id}:${position}`}
+                  flipped={flipped}
+                  onFlip={() => {
+                    if (!flash) setFlipped(true);
+                  }}
+                />
+              )}
               <div className="recall__footer">
                 <div className="recall__ratings">
                   {recallRatings.map((item) => (
@@ -310,7 +355,10 @@ const Recall = () => {
                   ))}
                 </div>
                 <p className="recall__hint">
-                  Click the card or press Space to flip. Press ← for Don&apos;t remember, → for Remembered.
+                  {typeAnswers
+                    ? "Type your answer, then press Enter or click the card to flip. "
+                    : "Click the card or press Space to flip. "}
+                  Press ← for Don&apos;t remember, → for Remembered.
                 </p>
                 {typed && (
                   <div className="recall__end">
