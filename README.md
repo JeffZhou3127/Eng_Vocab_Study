@@ -7,8 +7,8 @@ A free study app for vocab lists and other study sets. No ads, nothing behind a 
 Each study set can be reviewed four ways:
 
 - **Learn**: browse every word in a table with its part of speech and definition, plus roots, synonyms and antonyms when the set has them. A search box filters the table as you type, and the ⋮ menu hides or shows columns. Sets made of several lists also get a panel to show or hide each list.
-- **Recall**: flashcards. Choose what to be tested on (definition, roots, synonyms and so on), flip each card, and rate yourself: Don't remember, Close or Remembered. Cards you miss come back later in the deck, and a results ring shows how you did at the end. Sets made of several lists first ask which lists to study, and the results break down each list, marking the weakest one to practice next.
-- **Context**: a quiz of 5 to 50 questions mixing five types: is the word used correctly in a sentence, fill in the blank, synonyms and antonyms, roots and definitions. Some questions are multiple choice and some are typed. Typed answers that are close count as "close" rather than wrong. Sets made of several lists first ask which lists to study.
+- **Recall**: flashcards. Choose what to be tested on (definition, roots, synonyms and so on), flip each card, and rate yourself: Don't remember, Close or Remembered. Press Space or click to flip, and ← / ↓ / → to rate. Turn on "Type answers" to write each answer before flipping. Cards you miss come back later in the deck, and a results ring shows how you did at the end; "Show answers" lists every card with your rating, what you typed and the answer. Sets made of several lists first ask which lists to study, and the results break down each list, marking the weakest one to practice next.
+- **Context**: a quiz of 5 to 50 questions mixing five types: is the word used correctly in a sentence, fill in the blank, synonyms and antonyms, roots and definitions. Some questions are multiple choice and some are typed. Typed answers that are close count as "close" rather than wrong. "Show answers" on the results lists every question with your answer and the correct one. Sets made of several lists first ask which lists to study.
 - **Exam**: a full practice test in sections: matching definitions and parts of speech, roots, synonyms and antonyms, and a fill-in-the-blank story. Sections a set has no data for are left out. Submit it to get a score and a letter grade, with every wrong answer marked and corrected.
 
 ### Concept sets
@@ -74,7 +74,7 @@ Ecology,Concept,1,Energy pyramids,Only about 10% of energy passes to the next tr
 Ecology,Vocabulary,1,Producer,An organism that makes its own food
 ```
 
-To show the set on the homepage, add an entry for it in `src/data/studySets.js` with a unique `id`, that slug, a title, a description, a `course` from `src/data/courses.js` and, optionally, an author. Set `disabled: true` to show it grayed out and unclickable, or add a `note` to show a "Note" button on its card.
+To show the set on the homepage, add an entry for it in `src/data/studySets.js` with a unique `id`, that slug, a title, a description, a `course` from `src/data/courses.js` and, optionally, `credits` (who made it, shown on its card). Set `disabled: true` to show it grayed out and unclickable, `past: true` to move it to the Past tab, or add a `note` to show a "Note" button on its card.
 
 For a new course, add it to `src/data/courses.js` with a name and a color, and define that color as a `--course-…` variable in `src/index.css` for both light and dark mode.
 
