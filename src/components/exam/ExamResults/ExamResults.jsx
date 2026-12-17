@@ -1,3 +1,5 @@
+import Confetti from "../../common/Confetti/Confetti.jsx";
+import { meetsCelebration } from "../../../data/celebration.js";
 import { formatPoints, letterGrade } from "../../../utils/examGrade.js";
 import "./ExamResults.css";
 
@@ -10,8 +12,10 @@ const gradeTones = { A: "good", B: "good", C: "fair", D: "fair", F: "poor" };
 // button to take a new exam. `freeResponse` ({ earned, share, percentWithout },
 // Bio only) says how much of the score came from automatically credited free
 // responses and what it would be without them; `note` is shown under that.
-const ExamResults = ({ result, sections, freeResponse, note, onRetake, ref }) => (
+// A high enough score showers confetti themed on `course` (celebration.js).
+const ExamResults = ({ result, sections, freeResponse, note, course, onRetake, ref }) => (
   <section ref={ref} className="exam-results" tabIndex={-1} aria-label="Exam results">
+    {meetsCelebration("exam", result.percent) && <Confetti course={course} />}
     <p className="exam-results__label">Your grade</p>
     <p className={`exam-results__grade exam-results__grade--${gradeTones[result.grade[0]]}`}>{result.grade}</p>
     <p className="exam-results__score">

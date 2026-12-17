@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import Confetti from "../../common/Confetti/Confetti.jsx";
+import { meetsCelebration } from "../../../data/celebration.js";
 import { plainSentence } from "../../../utils/contextQuiz.js";
 import "./ContextResults.css";
 
@@ -23,8 +25,9 @@ const subjectText = (question) => {
 // End-of-quiz summary: a ring split into correct, close (typed with a
 // misspelling) and wrong answers, the questions to review, and buttons to take
 // another quiz of the same length or pick a new length.
-// `results[i]` is { response, status } for `questions[i]`.
-const ContextResults = ({ questions, results, onRetry, onChangeLength }) => {
+// `results[i]` is { response, status } for `questions[i]`. A high enough share
+// correct showers confetti themed on `course` (celebration.js).
+const ContextResults = ({ questions, results, course, onRetry, onChangeLength }) => {
   const buttonRef = useRef(null);
 
   useEffect(() => {
@@ -52,6 +55,7 @@ const ContextResults = ({ questions, results, onRetry, onChangeLength }) => {
 
   return (
     <section className="context-results" aria-label="Results">
+      {total > 0 && meetsCelebration("context", (counts.correct / total) * 100) && <Confetti course={course} />}
       <div className="context-results__score">
         <svg className="context-results__ring" viewBox="0 0 120 120" aria-hidden="true">
           <circle className="context-results__track" cx="60" cy="60" r={RADIUS} />

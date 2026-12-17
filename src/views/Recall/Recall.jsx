@@ -303,6 +303,7 @@ const Recall = () => {
               counts={counts}
               total={Object.keys(ratings).length}
               listResults={listResults}
+              course={studySet?.course}
               onPracticeAgain={practiceAgain}
             />
           ) : card ? (

@@ -14,7 +14,7 @@ const PEER_NOTE = "For free response questions, try getting a peer to review you
 // and the share of the score that came from the automatically credited free
 // responses. `onRetake` is called by "Take a new exam"; the parent remounts
 // this with a new `key`.
-const BioExamForm = ({ words, onRetake }) => {
+const BioExamForm = ({ words, course, onRetake }) => {
   const questions = useMemo(() => buildBioExam(words), [words]);
   const [answers, setAnswers] = useState({});
   const [result, setResult] = useState(null);
@@ -81,6 +81,7 @@ const BioExamForm = ({ words, onRetake }) => {
             .map((group) => ({ key: group.key, title: group.title, ...result.groups[group.key] }))}
           freeResponse={result.freeResponse}
           note={result.freeResponse && PEER_NOTE}
+          course={course}
           onRetake={onRetake}
         />
       ) : (

@@ -25,6 +25,8 @@ All routes use query params. `/?set=<slug>&method=<method>` opens the review-met
 
 On Recall and Context, a set with more than one `list` first opens `ListPicker` (in `common/`) with every list selected; closing it before picking goes back home, and "Change" reopens it. For typed sets it gets `kinds` / `listNoun` and counts concepts and terms per unit (`countTypedKinds`).
 
+High scores shower confetti on the Recall, Context and Exam results (`celebrationThresholds` in [src/data/celebration.js](src/data/celebration.js): 100% remembered, 95% correct, 90% on the exam). `Confetti` (in `common/`) portals into the view's `<main>` and uses the icons in `src/assets/icons/confetti/<course id>/` (`getConfettiIcons` in [src/utils/confettiIcons.js](src/utils/confettiIcons.js)), falling back to `default/`, so a new course only needs a folder of SVGs.
+
 - **Learn**: a `VocabTable` filtered by `VocabSearch` (`matchesVocabQuery` in [src/utils/vocabSearch.js](src/utils/vocabSearch.js), every term, case- and accent-insensitive). Multi-list sets get a sticky `ListToggles` panel (above the table below 900px).
   - Typed sets: two `learn__section`s, Concepts (with a description) then Vocab, each with its own `ListToggles` ("Units"). One search box filters both; "Jump to" buttons are passed as `VocabSearch` children.
 - **Recall**: flashcards. Space or click flips; ratings ([src/data/recallRatings.js](src/data/recallRatings.js)) are Don't remember (←), Close and Remembered (→). `requeueCard` brings missed cards back later; results count each card's first rating.

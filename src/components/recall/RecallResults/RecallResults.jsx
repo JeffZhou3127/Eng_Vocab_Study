@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import Confetti from "../../common/Confetti/Confetti.jsx";
+import { meetsCelebration } from "../../../data/celebration.js";
 import { recallRatings, resultsOrder } from "../../../data/recallRatings.js";
 import "./RecallResults.css";
 
@@ -102,8 +104,9 @@ const ListResults = ({ results, ratings }) => {
 // End-of-deck summary: a ring split by how the cards were rated, the
 // percentages inside it, a per-list breakdown for combined sets and a
 // Practice Again button. `counts` is { forgot, close, remembered };
-// `listResults` is [{ list, counts, total }].
-const RecallResults = ({ counts, total, listResults = [], onPracticeAgain }) => {
+// `listResults` is [{ list, counts, total }]. A high enough share remembered
+// showers confetti themed on `course` (celebration.js).
+const RecallResults = ({ counts, total, listResults = [], course, onPracticeAgain }) => {
   const buttonRef = useRef(null);
 
   useEffect(() => {
@@ -125,6 +128,7 @@ const RecallResults = ({ counts, total, listResults = [], onPracticeAgain }) => 
 
   return (
     <section className="recall-results" aria-label="Results">
+      {total > 0 && meetsCelebration("recall", (counts.remembered / total) * 100) && <Confetti course={course} />}
       <div className="recall-results__wheel">
         <svg className="recall-results__ring" viewBox="0 0 120 120" aria-hidden="true">
           <circle className="recall-results__track" cx="60" cy="60" r={RADIUS} />
