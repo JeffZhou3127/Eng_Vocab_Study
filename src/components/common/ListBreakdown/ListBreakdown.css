@@ -1,0 +1,112 @@
+.list-breakdown {
+  width: 100%;
+  animation: list-breakdown-fade 0.5s ease 0.4s both;
+}
+
+.list-breakdown__title {
+  margin: 0 0 10px;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.list-breakdown__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-breakdown__row {
+  padding: 12px 14px;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+}
+
+.list-breakdown__row--weak {
+  background: color-mix(in srgb, var(--rating-forgot) 8%, var(--card-bg));
+  border-color: var(--rating-forgot);
+}
+
+.list-breakdown__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.list-breakdown__name {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.list-breakdown__badge {
+  padding: 2px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--on-color);
+  background: var(--rating-forgot);
+  border-radius: 999px;
+}
+
+.list-breakdown__score {
+  margin-left: auto;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--rating-remembered);
+  font-variant-numeric: tabular-nums;
+}
+
+.list-breakdown__bar {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  background: var(--card-border);
+  border-radius: 999px;
+}
+
+.list-breakdown__segment {
+  height: 100%;
+}
+
+.list-breakdown__detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.list-breakdown__detail span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.list-breakdown__detail span::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--outcome-color);
+  border-radius: 50%;
+}
+
+@keyframes list-breakdown-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list-breakdown {
+    animation: none;
+  }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Confetti from "../../common/Confetti/Confetti.jsx";
+import ListBreakdown from "../../common/ListBreakdown/ListBreakdown.jsx";
 import ResultsAnswers from "../../common/ResultsAnswers/ResultsAnswers.jsx";
 import ContextAnswerList from "../ContextAnswerList/ContextAnswerList.jsx";
 import { meetsCelebration } from "../../../data/celebration.js";
@@ -15,13 +16,14 @@ const statuses = [
 ];
 
 // End-of-quiz summary: a ring split into correct, close (typed with a
-// misspelling) and wrong answers, the questions to review, and buttons to take
+// misspelling) and wrong answers, a per-list breakdown for combined sets
+// (`listResults`, [{ list, counts, total }], named by `listNoun`) and buttons to take
 // another quiz of the same length or pick a new length. "Show answers" swaps
 // in every question with both answers; the results stay mounted but hidden
 // meanwhile, so going back doesn't replay them.
 // `results[i]` is { response, status } for `questions[i]`. A high enough share
 // correct showers confetti themed on `course` (celebration.js).
-const ContextResults = ({ questions, results, course, onRetry, onChangeLength }) => {
+const ContextResults = ({ questions, results, listResults = [], listNoun, course, onRetry, onChangeLength }) => {
   const buttonRef = useRef(null);
   const showRef = useRef(null);
   const [showAnswers, setShowAnswers] = useState(false);
@@ -51,7 +53,6 @@ const ContextResults = ({ questions, results, course, onRetry, onChangeLength })
     .filter((arc) => arc.share > 0);
 
   const items = questions.map((question, index) => ({ question, result: results[index], number: index + 1 }));
-  const review = items.filter(({ result }) => result?.status !== "correct");
 
   return (
     <>
@@ -86,12 +87,8 @@ const ContextResults = ({ questions, results, course, onRetry, onChangeLength })
         <p className="context-results__summary">
           {counts.correct} correct, {counts.close} close, {counts.wrong} wrong out of {total}
         </p>
-
-        {review.length > 0 && (
-          <div className="context-results__missed">
-            <h2 className="context-results__missed-title">Review</h2>
-            <ContextAnswerList items={review} />
-          </div>
+        {listResults.length > 0 && (
+          <ListBreakdown results={listResults} outcomes={statuses} goodKey="correct" badKey="wrong" noun={listNoun} />
         )}
 
         <div className="context-results__actions">

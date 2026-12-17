@@ -88,18 +88,6 @@
   color: var(--text-muted);
 }
 
-.context-results__missed {
-  width: 100%;
-}
-
-.context-results__missed-title {
-  margin: 8px 0 12px;
-  font-family: var(--font-heading);
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
 .context-results__actions {
   display: flex;
   flex-wrap: wrap;

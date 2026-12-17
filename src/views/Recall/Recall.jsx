@@ -332,6 +332,7 @@ const Recall = () => {
               counts={counts}
               total={Object.keys(ratings).length}
               listResults={listResults}
+              listNoun={listNoun}
               course={studySet?.course}
               items={answeredItems}
               field={field}

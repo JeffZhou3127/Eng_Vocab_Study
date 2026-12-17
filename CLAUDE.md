@@ -18,6 +18,7 @@
 All routes use query params. `/?set=<slug>&method=<method>` opens the review-method popup; Study goes to `/<method>?set=<slug>`, and each page's back button returns there.
 
 - Recall and Context: a set with several `list`s first opens `ListPicker` (in `common/`); closing it before picking goes home, "Change" reopens it. Typed sets pass `kinds` / `listNoun` (`countTypedKinds`).
+- Their multi-list results rank lists weakest first, marking "Practice next" (`ListBreakdown` in `common/`; Context assigns a question to its `topic` word's list).
 - Their results have "Show answers", which swaps in `ResultsAnswers` (in `common/`, with "Back to results") around `RecallAnswerList` / `ContextAnswerList`. The results stay mounted but `hidden`, so going back doesn't replay them.
 - High scores shower `Confetti` (in `common/`) on Recall, Context and Exam results (thresholds in [src/data/celebration.js](src/data/celebration.js)). It portals into the view's `<main>` and uses `src/assets/icons/confetti/<course id>/` (falling back to `default/`), so a new course only needs a folder of SVGs.
 
@@ -25,7 +26,7 @@ All routes use query params. `/?set=<slug>&method=<method>` opens the review-met
 - **Recall**: flashcards. Space or click flips; ratings ([src/data/recallRatings.js](src/data/recallRatings.js)) are Don't remember (←), Close (↓) and Remembered (→). `requeueCard` brings missed cards back; results count each card's first rating.
   - "Type answers" (`localStorage` `recall.typeAnswers`) adds an ungraded `TypedAnswer` box per card; Enter flips and blurs it. The text from a card's first rating is kept in the session's `typed` map for Show answers.
   - "Test on" offers the [src/data/recallFields.js](src/data/recallFields.js) fields some word has (`availableRecallFields`); each field keeps its own session.
-  - `buildDeck` ([src/utils/recallDeck.js](src/utils/recallDeck.js)) shuffles, skips words with no answer and reverses about half the cards on reversible fields. Roots mode makes one card per root. Multi-list results rank lists weakest first ("Practice next").
+  - `buildDeck` ([src/utils/recallDeck.js](src/utils/recallDeck.js)) shuffles, skips words with no answer and reverses about half the cards on reversible fields. Roots mode makes one card per root.
   - Typed sets: Concepts (default) makes a card per question in `conceptQuestions.js`, capped by `deckSize` (50) and drawn evenly (`drawSpread`); Vocab tests definitions. "End Flashcard Session" shows results early.
 - **Context**: a quiz of 5–50 questions (`questionCounts` in [src/data/contextQuiz.js](src/data/contextQuiz.js)).
   - `buildQuestionPools` / `buildQuiz` ([src/utils/contextQuiz.js](src/utils/contextQuiz.js)) mix usage (Yes/No), fill in the blank, synonym/antonym, roots and definitions, typing about half of the typeable ones. `gradeResponse` ignores case, hyphens and quotes; ≥ `CLOSE_SIMILARITY` (70%, Levenshtein) is "close".

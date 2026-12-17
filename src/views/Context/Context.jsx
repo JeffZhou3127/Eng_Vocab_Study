@@ -30,6 +30,21 @@ const isCountAvailable = (count, available) => count <= available || count === q
 const joinPhrases = (phrases) =>
   phrases.length > 1 ? `${phrases.slice(0, -1).join(", ")} and ${phrases[phrases.length - 1]}` : (phrases[0] ?? "");
 
+// Counts each list's answers by status: [{ list, counts, total }] in list
+// order, leaving out lists with no questions. A question belongs to the list
+// of the word (or concept) it's about, its `topic`.
+const tallyByList = (lists, words, questions, results) => {
+  const listOf = Object.fromEntries(words.map((entry) => [entry.word, entry.list]));
+  const tallies = lists.map((list) => ({ list, counts: { correct: 0, close: 0, wrong: 0 }, total: 0 }));
+  questions.forEach((question, index) => {
+    const tally = tallies.find((item) => item.list === listOf[question.topic]);
+    if (!tally) return;
+    tally.counts[results[index]?.status ?? "wrong"] += 1;
+    tally.total += 1;
+  });
+  return tallies.filter((tally) => tally.total > 0);
+};
+
 // Contextual practice quiz for a study set. The set comes from ?set=<slug>.
 // The user picks how many questions to answer, takes the quiz, then sees results.
 const Context = () => {
@@ -126,6 +141,7 @@ const Context = () => {
   const correctCount = results.filter((result) => result?.status === "correct").length;
   const closeCount = results.filter((result) => result?.status === "close").length;
   const question = questions[position];
+  const listResults = hasLists && selectedLists ? tallyByList(selectedLists, words, questions, results) : [];
 
   return (
     <main className="context" style={{ "--set-color": color, "--method-color": "var(--method-context)" }}>
@@ -220,6 +236,8 @@ const Context = () => {
         <ContextResults
           questions={questions}
           results={results}
+          listResults={listResults}
+          listNoun={listNoun}
           course={studySet?.course}
           onRetry={start}
           onChangeLength={() => setPhase("setup")}
