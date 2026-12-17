@@ -22,3 +22,15 @@ export const getPartOfSpeechOptions = (words) => {
     .filter((part) => part && !partsOfSpeech.includes(part));
   return [...partsOfSpeech, ...new Set(extras)];
 };
+
+// How many matching rows use each word option, keyed by the option. Answers
+// match an option ignoring case and surrounding spaces.
+export const countUsedWords = (wordOptions, answers) => {
+  const byKey = new Map(wordOptions.map((word) => [word.trim().toLowerCase(), word]));
+  const counts = {};
+  Object.values(answers).forEach((answer) => {
+    const word = byKey.get(answer?.word?.trim().toLowerCase());
+    if (word) counts[word] = (counts[word] ?? 0) + 1;
+  });
+  return counts;
+};
