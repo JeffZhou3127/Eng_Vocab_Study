@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useSelector } from "react-redux";
 import BackButton from "../../components/common/BackButton/BackButton.jsx";
@@ -86,9 +86,14 @@ const Recall = () => {
   // What the unit picker counts per unit for typed sets.
   const typedKinds = typed ? countTypedKinds(words) : undefined;
 
-  // A fresh session for a field: a shuffled deck, the current position in it
-  // and how each card was rated (keyed by card id).
-  const newSession = (key, from = studyWords) => ({ deck: buildDeck(from, key, slug), position: 0, ratings: {} });
+  // A fresh session for a field: a shuffled deck, the current position in it,
+  // how each card was rated and what was typed for it (both keyed by card id).
+  const newSession = (key, from = studyWords) => ({
+    deck: buildDeck(from, key, slug),
+    position: 0,
+    ratings: {},
+    typed: {},
+  });
 
   const [fieldKey, setFieldKey] = useState(defaultField);
   // One session per "Test on" field, so switching fields keeps each one's
@@ -99,6 +104,9 @@ const Recall = () => {
   const [flash, setFlash] = useState(null);
   // Off by default: an ungraded box to type each answer before flipping.
   const [typeAnswers, setTypeAnswers] = useState(readTypeAnswers);
+  // What was typed in the answer box, and for which card (its render key), so
+  // a stale text is never saved for another card.
+  const typedRef = useRef({ key: null, text: "" });
 
   const toggleTypeAnswers = () => {
     const next = !typeAnswers;
@@ -111,8 +119,15 @@ const Recall = () => {
   };
 
   const field = getRecallField(fieldKey);
-  const { deck, position, ratings, ended = false } = sessions[fieldKey] ?? { deck: [], position: 0, ratings: {} };
+  const {
+    deck,
+    position,
+    ratings,
+    typed: typedAnswers = {},
+    ended = false,
+  } = sessions[fieldKey] ?? { deck: [], position: 0, ratings: {} };
   const card = deck[position];
+  const cardKey = card ? `${fieldKey}:${card.id}:${position}` : null;
   // Nothing to study until a combined set's lists are picked.
   const ready = !hasLists || selectedLists !== null;
   // Done past the last card, or when a typed set's session is ended early.
@@ -145,14 +160,20 @@ const Recall = () => {
     (key) => {
       if (!card) return;
       const requeue = recallRatings.find((item) => item.key === key)?.requeue;
-      updateSession((session) => ({
-        deck: requeue ? requeueCard(session.deck, session.position) : session.deck,
-        position: session.position + 1,
-        ratings: card.id in session.ratings ? session.ratings : { ...session.ratings, [card.id]: key },
-      }));
+      const text = typeAnswers && typedRef.current.key === cardKey ? typedRef.current.text.trim() : "";
+      updateSession((session) => {
+        const first = !(card.id in session.ratings);
+        const typed = session.typed ?? {};
+        return {
+          deck: requeue ? requeueCard(session.deck, session.position) : session.deck,
+          position: session.position + 1,
+          ratings: first ? { ...session.ratings, [card.id]: key } : session.ratings,
+          typed: first && text ? { ...typed, [card.id]: text } : typed,
+        };
+      });
       setFlipped(false);
     },
-    [card, updateSession],
+    [card, cardKey, typeAnswers, updateSession],
   );
 
   // Rating flashes the card in the rating's color, then advances. A card can
@@ -233,6 +254,13 @@ const Recall = () => {
   // The same tally per studied list, for combined sets' results.
   const listResults = hasLists && selectedLists ? tallyByList(selectedLists, deck, ratings) : [];
 
+  // Every rated card once, in the order it was first rated, for "Show answers".
+  const answeredItems = finished
+    ? Object.keys(ratings)
+        .map((id) => ({ card: deck.find((item) => item.id === id), rating: ratings[id], typed: typedAnswers[id] }))
+        .filter((item) => item.card)
+    : [];
+
   return (
     <main className="recall" style={{ "--set-color": color, "--method-color": "var(--method-recall)" }}>
       <BackButton to={backTo}>Back to study sets</BackButton>
@@ -300,10 +328,13 @@ const Recall = () => {
           </div>
           {finished ? (
             <RecallResults
+              key={fieldKey}
               counts={counts}
               total={Object.keys(ratings).length}
               listResults={listResults}
               course={studySet?.course}
+              items={answeredItems}
+              field={field}
               onPracticeAgain={practiceAgain}
             />
           ) : card ? (
@@ -312,7 +343,7 @@ const Recall = () => {
                 {position + 1} / {deck.length}
               </p>
               <Flashcard
-                key={`${fieldKey}:${card.id}:${position}`}
+                key={cardKey}
                 card={card}
                 field={field}
                 flipped={flipped}
@@ -323,8 +354,11 @@ const Recall = () => {
               />
               {typeAnswers && (
                 <TypedAnswer
-                  key={`typed:${fieldKey}:${card.id}:${position}`}
+                  key={`typed:${cardKey}`}
                   flipped={flipped}
+                  onChange={(text) => {
+                    typedRef.current = { key: cardKey, text };
+                  }}
                   onFlip={() => {
                     if (!flash) setFlipped(true);
                   }}

@@ -1,0 +1,99 @@
+.results-answers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  width: min(720px, 100%);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 4vw, 32px) 32px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-top: 10px solid var(--method-color, var(--accent));
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 16px;
+  animation: results-answers-enter 0.3s ease both;
+}
+
+.results-answers__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px 8px 14px;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 2px solid var(--method-color, var(--accent));
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.results-answers__back:hover {
+  background: color-mix(in srgb, var(--method-color, var(--accent)) 14%, var(--card-bg));
+}
+
+.results-answers__back:hover .results-answers__arrow {
+  transform: translateX(-3px);
+}
+
+.results-answers__back:active {
+  transform: scale(0.97);
+  transition-duration: 0.08s;
+}
+
+.results-answers__back:focus-visible {
+  outline: 3px solid var(--method-color, var(--accent));
+  outline-offset: 3px;
+}
+
+.results-answers__arrow {
+  font-size: 1.15rem;
+  line-height: 1;
+  transition: transform 0.18s ease;
+}
+
+.results-answers__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.results-answers__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.results-answers__summary {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+@keyframes results-answers-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .results-answers {
+    animation: none;
+  }
+
+  .results-answers__back,
+  .results-answers__arrow {
+    transition: none;
+  }
+}

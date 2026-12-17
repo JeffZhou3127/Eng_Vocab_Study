@@ -1,0 +1,118 @@
+.recall-answer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recall-answer-list__item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--card-border);
+  border-left: 4px solid var(--rate-color);
+  border-radius: 8px;
+}
+
+.recall-answer-list__number {
+  flex: none;
+  min-width: 2ch;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.recall-answer-list__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.recall-answer-list__question {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.recall-answer-list__term {
+  margin: 0 0 4px;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.recall-answer-list__term--text {
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+
+.recall-answer-list__row {
+  display: grid;
+  grid-template-columns: 7.5em 1fr;
+  gap: 4px 12px;
+  align-items: baseline;
+  font-size: 0.95rem;
+}
+
+.recall-answer-list__label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.recall-answer-list__yours,
+.recall-answer-list__answer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.recall-answer-list__rating {
+  padding: 1px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--rate-color);
+  background: color-mix(in srgb, var(--rate-color) 14%, var(--card-bg));
+  border-radius: 999px;
+}
+
+.recall-answer-list__typed {
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--text);
+}
+
+.recall-answer-list__answer-term {
+  margin: 0;
+  font-weight: 700;
+  color: var(--rating-remembered);
+}
+
+.recall-answer-list__answer .flashcard__text,
+.recall-answer-list__term .flashcard__text {
+  font-size: inherit;
+  line-height: 1.45;
+}
+
+.recall-answer-list__answer .flashcard__text {
+  font-weight: 600;
+  color: var(--rating-remembered);
+}
+
+@media (max-width: 480px) {
+  .recall-answer-list__row {
+    grid-template-columns: 1fr;
+  }
+}
