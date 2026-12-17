@@ -381,7 +381,7 @@ const Recall = () => {
                         </span>
                       )}
                       {item.label}
-                      {item.shortcut === "ArrowRight" && (
+                      {item.shortcut && item.shortcut !== "ArrowLeft" && (
                         <span className="recall__rate-key" aria-hidden="true">
                           {item.shortcutLabel}
                         </span>
@@ -393,7 +393,7 @@ const Recall = () => {
                   {typeAnswers
                     ? "Type your answer, then press Enter or click the card to flip. "
                     : "Click the card or press Space to flip. "}
-                  Press ← for Don&apos;t remember, → for Remembered.
+                  Press ← for Don&apos;t remember, ↓ for Close, → for Remembered.
                 </p>
                 {typed && (
                   <div className="recall__end">
