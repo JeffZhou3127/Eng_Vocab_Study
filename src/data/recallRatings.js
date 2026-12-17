@@ -10,7 +10,14 @@ export const recallRatings = [
     shortcutLabel: "←",
     requeue: true,
   },
-  { key: "close", label: "Close", color: "var(--rating-close)", requeue: true },
+  {
+    key: "close",
+    label: "Close",
+    color: "var(--rating-close)",
+    shortcut: "ArrowDown",
+    shortcutLabel: "↓",
+    requeue: true,
+  },
   { key: "remembered", label: "Remembered", color: "var(--rating-remembered)", shortcut: "ArrowRight", shortcutLabel: "→" },
 ];
 

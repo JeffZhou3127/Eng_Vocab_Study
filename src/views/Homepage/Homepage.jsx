@@ -122,7 +122,7 @@ const Homepage = () => {
   const initialMethod = searchParams.get("method");
   const cardsId = useId();
 
-  const [tab, setTab] = useState("all");
+  const [tab, setTab] = useState("active");
   const [query, setQuery] = useState("");
   const [shownCourses, setShownCourses] = useState(() => new Set(courseList.map((course) => course.id)));
   const compactTabs = useMediaQuery(COMPACT_TABS_QUERY);

@@ -1,0 +1,72 @@
+.context-answer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.context-answer-list__item {
+  --status-color: var(--rating-forgot);
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--card-border);
+  border-left: 4px solid var(--status-color);
+  border-radius: 8px;
+}
+
+.context-answer-list__item--close {
+  --status-color: var(--rating-close);
+}
+
+.context-answer-list__item--correct {
+  --status-color: var(--rating-remembered);
+}
+
+.context-answer-list__number {
+  flex: none;
+  min-width: 2ch;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.context-answer-list__body {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.context-answer-list__prompt {
+  margin: 0 0 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.context-answer-list__subject {
+  margin: 0 0 8px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.context-answer-list__answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.context-answer-list__yours {
+  color: var(--status-color);
+}
+
+.context-answer-list__correct {
+  color: var(--rating-remembered);
+}

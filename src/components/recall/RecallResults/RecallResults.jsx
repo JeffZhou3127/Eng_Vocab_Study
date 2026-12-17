@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import Confetti from "../../common/Confetti/Confetti.jsx";
+import ResultsAnswers from "../../common/ResultsAnswers/ResultsAnswers.jsx";
+import RecallAnswerList from "../RecallAnswerList/RecallAnswerList.jsx";
+import { meetsCelebration } from "../../../data/celebration.js";
 import { recallRatings, resultsOrder } from "../../../data/recallRatings.js";
 import "./RecallResults.css";
 
@@ -102,9 +106,19 @@ const ListResults = ({ results, ratings }) => {
 // End-of-deck summary: a ring split by how the cards were rated, the
 // percentages inside it, a per-list breakdown for combined sets and a
 // Practice Again button. `counts` is { forgot, close, remembered };
-// `listResults` is [{ list, counts, total }].
-const RecallResults = ({ counts, total, listResults = [], onPracticeAgain }) => {
+// `listResults` is [{ list, counts, total }]. A high enough share remembered
+// showers confetti themed on `course` (celebration.js). "Show answers" swaps
+// in every rated card (`items`, see RecallAnswerList); the results stay
+// mounted but hidden meanwhile, so going back doesn't replay them.
+const RecallResults = ({ counts, total, listResults = [], course, items = [], field, onPracticeAgain }) => {
   const buttonRef = useRef(null);
+  const showRef = useRef(null);
+  const [showAnswers, setShowAnswers] = useState(false);
+
+  const backToResults = () => {
+    setShowAnswers(false);
+    requestAnimationFrame(() => showRef.current?.focus());
+  };
 
   useEffect(() => {
     buttonRef.current?.focus();
@@ -124,46 +138,61 @@ const RecallResults = ({ counts, total, listResults = [], onPracticeAgain }) => 
     .filter((arc) => arc.share > 0);
 
   return (
-    <section className="recall-results" aria-label="Results">
-      <div className="recall-results__wheel">
-        <svg className="recall-results__ring" viewBox="0 0 120 120" aria-hidden="true">
-          <circle className="recall-results__track" cx="60" cy="60" r={RADIUS} />
-          {arcs.map(({ rating, share, start }) => (
-            <circle
-              key={rating.key}
-              className="recall-results__arc"
-              cx="60"
-              cy="60"
-              r={RADIUS}
-              pathLength="100"
-              stroke={rating.color}
-              strokeDasharray={`${share} 100`}
-              strokeDashoffset={-start}
-              style={{
-                animationDuration: `${(SWEEP_SECONDS * share) / 100}s`,
-                animationDelay: `${(SWEEP_SECONDS * start) / 100}s`,
-              }}
-            />
-          ))}
-        </svg>
-        <ul className="recall-results__stats">
-          {ratings.map((rating) => (
-            <Stat
-              key={rating.key}
-              rating={rating}
-              percent={percentOf(counts[rating.key], total)}
-            />
-          ))}
-        </ul>
-      </div>
-      <p className="recall-results__summary">
-        {counts.remembered} of {total} remembered
-      </p>
-      {listResults.length > 0 && <ListResults results={listResults} ratings={ratings} />}
-      <button ref={buttonRef} type="button" className="recall-results__again" onClick={onPracticeAgain}>
-        Practice Again
-      </button>
-    </section>
+    <>
+      <section className="recall-results" aria-label="Results" hidden={showAnswers}>
+        {total > 0 && meetsCelebration("recall", (counts.remembered / total) * 100) && <Confetti course={course} />}
+        <div className="recall-results__wheel">
+          <svg className="recall-results__ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle className="recall-results__track" cx="60" cy="60" r={RADIUS} />
+            {arcs.map(({ rating, share, start }) => (
+              <circle
+                key={rating.key}
+                className="recall-results__arc"
+                cx="60"
+                cy="60"
+                r={RADIUS}
+                pathLength="100"
+                stroke={rating.color}
+                strokeDasharray={`${share} 100`}
+                strokeDashoffset={-start}
+                style={{
+                  animationDuration: `${(SWEEP_SECONDS * share) / 100}s`,
+                  animationDelay: `${(SWEEP_SECONDS * start) / 100}s`,
+                }}
+              />
+            ))}
+          </svg>
+          <ul className="recall-results__stats">
+            {ratings.map((rating) => (
+              <Stat
+                key={rating.key}
+                rating={rating}
+                percent={percentOf(counts[rating.key], total)}
+              />
+            ))}
+          </ul>
+        </div>
+        <p className="recall-results__summary">
+          {counts.remembered} of {total} remembered
+        </p>
+        {listResults.length > 0 && <ListResults results={listResults} ratings={ratings} />}
+        <div className="recall-results__actions">
+          {items.length > 0 && (
+            <button ref={showRef} type="button" className="recall-results__show" onClick={() => setShowAnswers(true)}>
+              Show answers
+            </button>
+          )}
+          <button ref={buttonRef} type="button" className="recall-results__again" onClick={onPracticeAgain}>
+            Practice Again
+          </button>
+        </div>
+      </section>
+      {showAnswers && (
+        <ResultsAnswers summary={`${items.length} ${items.length === 1 ? "card" : "cards"}`} onBack={backToResults}>
+          <RecallAnswerList items={items} field={field} />
+        </ResultsAnswers>
+      )}
+    </>
   );
 };
 

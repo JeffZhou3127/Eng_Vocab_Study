@@ -17,7 +17,7 @@ import "./ExamForm.css";
 // picked) when it mounts, then a submit button. Submitting grades the answers,
 // marks each one, locks the form and shows ExamResults. `onRetake` is called by
 // the results' "Take a new exam"; the parent remounts this with a new `key`.
-const ExamForm = ({ words, slug, onRetake }) => {
+const ExamForm = ({ words, slug, course, onRetake }) => {
   // The graded exam (from gradeExam) once submitted, or null.
   const [result, setResult] = useState(null);
   const resultsRef = useRef(null);
@@ -195,6 +195,7 @@ const ExamForm = ({ words, slug, onRetake }) => {
           title: sectionTitles[key],
           ...result.sections[key],
         }))}
+        course={course}
         onRetake={onRetake}
       />
     ) : (

@@ -49,9 +49,9 @@ const Exam = () => {
       {!words.some((entry) => entry.definition) ? (
         <p className="exam__empty">This study set has no words yet.</p>
       ) : typed ? (
-        <BioExamForm key={`${slug}-${attempt}`} words={words} onRetake={retake} />
+        <BioExamForm key={`${slug}-${attempt}`} words={words} course={studySet?.course} onRetake={retake} />
       ) : (
-        <ExamForm key={`${slug}-${attempt}`} words={words} slug={slug} onRetake={retake} />
+        <ExamForm key={`${slug}-${attempt}`} words={words} slug={slug} course={studySet?.course} onRetake={retake} />
       )}
     </main>
   );

@@ -4,8 +4,9 @@ import "./TypedAnswer.css";
 // An optional box under a flashcard where the user types their answer before
 // flipping. It is never graded: once the card is flipped the box turns
 // read-only so the user can compare it with the card's back. Recall keys it
-// per card, so every card starts with an empty box.
-const TypedAnswer = ({ flipped, onFlip }) => {
+// per card, so every card starts with an empty box. `onChange` gets the text
+// as it is typed, so Recall can show it with the session's answers.
+const TypedAnswer = ({ flipped, onFlip, onChange }) => {
   const [text, setText] = useState("");
   const inputRef = useRef(null);
   const id = useId();
@@ -40,7 +41,10 @@ const TypedAnswer = ({ flipped, onFlip }) => {
           value={text}
           readOnly={flipped}
           placeholder="Type what you remember, then press Enter to flip"
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            setText(event.target.value);
+            onChange?.(event.target.value);
+          }}
           onKeyDown={handleKeyDown}
         />
       )}

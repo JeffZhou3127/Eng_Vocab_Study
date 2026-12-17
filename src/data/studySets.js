@@ -23,6 +23,7 @@ export const studySets = [
     title: "Vocab Lists 1-6",
     description: "Practice all the Vocab Lists for midterms, definitions only.",
     course: courses.english9Acc,
+    past: true,
     credits: [{ name: "Jeff Zhou", roles: ["Programmer", "Designer"] }],
   },
   {

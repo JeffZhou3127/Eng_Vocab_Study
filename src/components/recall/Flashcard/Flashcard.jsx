@@ -7,8 +7,9 @@ const Term = ({ card, small = false }) => (
 );
 
 // The answer for the field being tested: chips for synonyms/antonyms, a
-// numbered list for a word with several senses, text otherwise.
-const Answer = ({ card }) => {
+// numbered list for a word with several senses, text otherwise. Also used by
+// RecallAnswerList.
+export const Answer = ({ card }) => {
   if (Array.isArray(card.value)) {
     return <WordChips words={card.value} variant={card.fieldKey === "antonyms" ? "antonym" : "synonym"} />;
   }

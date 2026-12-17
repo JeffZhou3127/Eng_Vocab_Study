@@ -220,6 +220,7 @@ const Context = () => {
         <ContextResults
           questions={questions}
           results={results}
+          course={studySet?.course}
           onRetry={start}
           onChangeLength={() => setPhase("setup")}
         />
