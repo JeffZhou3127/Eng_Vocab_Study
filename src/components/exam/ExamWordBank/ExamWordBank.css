@@ -1,0 +1,121 @@
+/* Sticky beside the matching table, scrolling inside itself when the word
+   list is taller than the screen. */
+.exam-word-bank {
+  --bank-color: var(--method-color, var(--set-color, var(--accent)));
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-height: calc(100vh - 32px);
+  padding: 14px 0 6px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-top: 10px solid var(--bank-color);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.exam-word-bank__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 16px 10px;
+  border-bottom: 1px solid var(--card-rule);
+}
+
+.exam-word-bank__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.exam-word-bank__count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.exam-word-bank__words {
+  min-height: 0;
+  margin: 0;
+  padding: 8px 16px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.exam-word-bank__word {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.exam-word-bank__word--used,
+.exam-word-bank__word--repeated {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.exam-word-bank__word--used .exam-word-bank__text,
+.exam-word-bank__word--repeated .exam-word-bank__text {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: color-mix(in srgb, var(--bank-color) 80%, var(--text-muted));
+}
+
+/* Picked more than once: a likely mistake, so it stands out. */
+.exam-word-bank__word--repeated .exam-word-bank__text {
+  color: var(--rating-forgot);
+  text-decoration-color: var(--rating-forgot);
+}
+
+.exam-word-bank__uses {
+  flex: none;
+  padding: 0 7px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--on-color);
+  background: var(--rating-forgot);
+  border-radius: 999px;
+}
+
+.exam-word-bank__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On narrow screens the bank sits above the table as a short scrolling box
+   of wrapping words. */
+@media (max-width: 900px) {
+  .exam-word-bank {
+    position: static;
+    max-height: 240px;
+  }
+
+  .exam-word-bank__words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+
+  .exam-word-bank__word {
+    justify-content: flex-start;
+  }
+}

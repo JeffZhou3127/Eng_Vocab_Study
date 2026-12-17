@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { buildMatchingRows, getPartOfSpeechOptions, getWordOptions } from "../../../utils/examMatching.js";
+import { buildMatchingRows, countUsedWords, getPartOfSpeechOptions, getWordOptions } from "../../../utils/examMatching.js";
 import { gradeExam } from "../../../utils/examGrade.js";
 import { buildRelatedQuestions } from "../../../utils/examRelated.js";
 import { buildRootQuestions } from "../../../utils/examRoots.js";
@@ -10,6 +10,7 @@ import ExamResults from "../ExamResults/ExamResults.jsx";
 import ExamRoots from "../ExamRoots/ExamRoots.jsx";
 import ExamSection from "../ExamSection/ExamSection.jsx";
 import ExamStory from "../ExamStory/ExamStory.jsx";
+import ExamWordBank from "../ExamWordBank/ExamWordBank.jsx";
 import "./ExamForm.css";
 
 // One practice exam for a set's `words`: every section, built (shuffled and
@@ -36,6 +37,8 @@ const ExamForm = ({ words, slug, onRetake }) => {
   const matchingAnswered = matchingRows.filter(
     (row) => matchingAnswers[row.id]?.word && matchingAnswers[row.id]?.partOfSpeech,
   ).length;
+  // The word bank beside the table crosses out words already picked.
+  const usedWords = useMemo(() => countUsedWords(wordOptions, matchingAnswers), [wordOptions, matchingAnswers]);
 
   // Section 2: roots. Answers by question id: the typed text.
   const rootQuestions = useMemo(() => buildRootQuestions(words), [words]);
@@ -121,14 +124,19 @@ const ExamForm = ({ words, slug, onRetake }) => {
         answered={matchingAnswered}
         total={matchingRows.length}
       >
-        <ExamMatching
-          rows={matchingRows}
-          wordOptions={wordOptions}
-          partOfSpeechOptions={partOfSpeechOptions}
-          answers={matchingAnswers}
-          onAnswer={answerMatching}
-          marks={result?.sections.matching.marks}
-        />
+        <div className="exam-form__matching">
+          <div className="exam-form__matching-main">
+            <ExamMatching
+              rows={matchingRows}
+              wordOptions={wordOptions}
+              partOfSpeechOptions={partOfSpeechOptions}
+              answers={matchingAnswers}
+              onAnswer={answerMatching}
+              marks={result?.sections.matching.marks}
+            />
+          </div>
+          <ExamWordBank words={wordOptions} counts={usedWords} />
+        </div>
       </ExamSection>
       {rootQuestions.length > 0 && (
         <ExamSection

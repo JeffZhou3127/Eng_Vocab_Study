@@ -64,3 +64,38 @@
     transition: none;
   }
 }
+
+/* Matching: the word bank sits in a sticky column right of the table,
+   starting level with its top. */
+.exam-form__matching {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  align-items: start;
+  column-gap: 24px;
+}
+
+.exam-form__matching-main {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.exam-form__matching .exam-word-bank {
+  grid-area: 1 / 2;
+}
+
+/* Above the table, though it comes after it in the markup. */
+@media (max-width: 900px) {
+  .exam-form__matching {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .exam-form__matching-main,
+  .exam-form__matching .exam-word-bank {
+    grid-area: auto;
+  }
+
+  .exam-form__matching .exam-word-bank {
+    order: -1;
+    margin-bottom: 18px;
+  }
+}

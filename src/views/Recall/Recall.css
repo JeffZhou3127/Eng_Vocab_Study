@@ -91,6 +91,71 @@
   outline-offset: 2px;
 }
 
+.recall__toolbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* "Type answers" switch: a pill with a small track and knob. */
+.recall__type-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 8px;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.recall__type-toggle:hover {
+  border-color: var(--method-color);
+}
+
+.recall__type-toggle:focus-visible {
+  outline: 3px solid var(--method-color);
+  outline-offset: 2px;
+}
+
+.recall__type-toggle-track {
+  position: relative;
+  width: 30px;
+  height: 18px;
+  background: var(--button-disabled-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  transition: background-color 0.15s ease;
+}
+
+.recall__type-toggle-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  background: var(--card-bg);
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s ease;
+}
+
+.recall__type-toggle--on .recall__type-toggle-track {
+  background: var(--method-color);
+  border-color: var(--method-color);
+}
+
+.recall__type-toggle--on .recall__type-toggle-track::after {
+  background: var(--on-color);
+  transform: translateX(12px);
+}
+
 .recall__lists {
   display: inline-flex;
   align-items: center;
@@ -251,6 +316,9 @@
 @media (prefers-reduced-motion: reduce) {
   .recall__field,
   .recall__lists,
+  .recall__type-toggle,
+  .recall__type-toggle-track,
+  .recall__type-toggle-track::after,
   .recall__end-button,
   .recall__rate {
     transition: none;
